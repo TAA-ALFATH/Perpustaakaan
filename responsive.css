@@ -1,0 +1,153 @@
+/* Responsiveness shared by every page */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+img,
+iframe,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.navbar {
+  width: 100%;
+}
+
+.nav-links,
+.playlist-nav-bar,
+.banner-stats,
+.stats,
+.cards-grid {
+  max-width: 100%;
+}
+
+.container,
+main.container {
+  width: calc(100% - 32px);
+  max-width: var(--container-max, 1100px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.banner-inner,
+.content-layout,
+.profile-section,
+.card {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    height: auto;
+  }
+
+  .brand {
+    max-width: 100%;
+  }
+
+  .nav-links {
+    width: 100%;
+  }
+
+  .container,
+  main.container {
+    width: calc(100% - 24px);
+  }
+
+  .banner-inner {
+    width: 100%;
+  }
+
+  .banner-stats {
+    flex-wrap: wrap;
+  }
+
+  .dropdown-menu {
+    left: 0;
+    right: auto;
+  }
+
+  .playlist-nav-bar {
+    flex-wrap: nowrap;
+  }
+
+  .content-layout,
+  .book-detail-grid,
+  .profile-section,
+  .learning-grid,
+  .cards-grid,
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .episode-item {
+    min-width: 0;
+  }
+
+  .playlist-action-bar {
+    gap: 12px;
+  }
+
+  .open-playlist-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  pre,
+  code,
+  textarea,
+  input {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .container,
+  main.container {
+    width: calc(100% - 16px);
+  }
+
+  .navbar {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .brand span {
+    font-size: 15px;
+  }
+
+  .nav-links a,
+  .nav-item-btn {
+    font-size: 12px;
+  }
+
+  .banner-title {
+    overflow-wrap: anywhere;
+  }
+
+  .banner-subtitle {
+    line-height: 1.55;
+  }
+
+  .main-player-card,
+  .playlist-sidebar-card,
+  .card,
+  .profile-section {
+    padding: 16px;
+  }
+}
