@@ -1,0 +1,10 @@
+# Database & runtime data
+database.db
+database.db-wal
+database.db-shm
+uploads/
+config.json
+
+# Python cache
+__pycache__/
+*.pyc

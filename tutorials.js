@@ -160,6 +160,14 @@ function selectPlaylist(key) {
 
   const data = PLAYLISTS[key];
 
+  // Replay smooth swap animation on player card
+  const playerCard = document.querySelector('.main-player-card');
+  if (playerCard) {
+    playerCard.classList.remove('content-swap');
+    void playerCard.offsetWidth;
+    playerCard.classList.add('content-swap');
+  }
+
   // Update Player Embed to Playlist
   const player = document.getElementById('ytPlayer');
   if (player) {
@@ -185,7 +193,8 @@ function selectPlaylist(key) {
     syllabusListEl.innerHTML = '';
     data.syllabus.forEach((item, idx) => {
       const li = document.createElement('li');
-      li.className = 'syllabus-item';
+      li.className = 'syllabus-item stagger-item';
+      li.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
       li.innerHTML = `<span class="num">${idx + 1}</span><span>${escapeHtml(item)}</span>`;
       syllabusListEl.appendChild(li);
     });
@@ -212,9 +221,10 @@ function renderEpisodes(episodes) {
 
   episodes.forEach((ep, idx) => {
     const itemEl = document.createElement('div');
-    itemEl.className = 'episode-item' + (idx === 0 ? ' active' : '');
+    itemEl.className = 'episode-item stagger-item' + (idx === 0 ? ' active' : '');
+    itemEl.style.animationDelay = `${Math.min(idx * 0.06, 0.36)}s`;
     itemEl.innerHTML = `
-      <img class="episode-thumb" src="https://img.youtube.com/vi/${ep.videoId}/mqdefault.jpg" alt="${escapeHtml(ep.title)}" onerror="this.src='image.jpg';">
+      <img class="episode-thumb" src="https://img.youtube.com/vi/${ep.videoId}/mqdefault.jpg" alt="${escapeHtml(ep.title)}" onerror="this.src='book.svg';">
       <div class="episode-info">
         <h5 class="episode-title">${escapeHtml(ep.title)}</h5>
         <div class="episode-meta">

@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil &amp; Pengaturan - Perpustakaan Skaweb</title>
+    <link rel="icon" href="book.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #ffffff;
+            text-decoration: none;
+        }
+        .brand img {
+            width: 38px;
+            height: 38px;
+            display: block;
+        }
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .nav-links a, .nav-item-btn {
+            color: #f1f5f9;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 8px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-btn-logout {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fee2e2 !important;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            margin-left: 6px;
+        }
+        .nav-btn-logout:hover {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+        }
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #ffffff;
+            min-width: 210px;
+            z-index: 1001;
+            border: 1px solid #e2e8f0;
+        }
+        .dropdown-menu a {
+            color: #1e293b !important;
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 4px 0;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1080px;
+            margin: 28px auto 60px auto;
+            padding: 0 18px;
+        }
+
+        /* Profile Header Card */
+        .profile-hero-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 24px;
+            position: relative;
+        }
+        html[data-theme="dark"] .profile-hero-card {
+            background: #162033;
+            border-color: #293548;
+        }
+        .profile-cover {
+            height: 140px;
+            background:
+                linear-gradient(125deg, rgba(8, 26, 78, 0.90) 0%, rgba(18, 56, 152, 0.78) 45%, rgba(14, 116, 144, 0.76) 100%),
+                url("batik_banner.webp");
+            background-size: auto, 280px;
+            animation: batikDrift 40s linear infinite;
+            position: relative;
+        }
+        .profile-hero-body {
+            padding: 0 28px 26px 28px;
+            display: flex;
+            align-items: flex-end;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-top: -54px;
+            position: relative;
+            z-index: 2;
+        }
+        .avatar-editor {
+            position: relative;
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .avatar-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+            border: 5px solid #ffffff;
+            box-shadow: 0 14px 30px rgba(14, 48, 132, 0.25);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 40px;
+            font-weight: 800;
+            transition: transform 0.3s var(--ease-spring);
+        }
+        html[data-theme="dark"] .avatar-circle {
+            border-color: #162033;
+        }
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .avatar-editor:hover .avatar-circle {
+            transform: scale(1.04);
+        }
+        .avatar-cam-badge {
+            position: absolute;
+            right: 2px;
+            bottom: 4px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #0f172a;
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+        }
+        .avatar-editor:hover .avatar-cam-badge {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        .profile-identity {
+            flex: 1;
+            min-width: 220px;
+            padding-top: 56px;
+        }
+        .profile-display-name {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+        .profile-submeta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            font-size: 13.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+        }
+        .provider-pill.google {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .profile-bio-text {
+            margin: 8px 0 0 0;
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 600px;
+            line-height: 1.5;
+        }
+
+        .profile-stats-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 56px;
+        }
+        .mini-stat {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px 18px;
+            text-align: center;
+            min-width: 96px;
+        }
+        html[data-theme="dark"] .mini-stat {
+            background: #0f172a;
+            border-color: #293548;
+        }
+        .mini-stat strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: #1d4ed8;
+            line-height: 1.1;
+        }
+        html[data-theme="dark"] .mini-stat strong {
+            color: #60a5fa;
+        }
+        .mini-stat span {
+            font-size: 11.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* Tabs */
+        .profile-tabs {
+            display: flex;
+            gap: 8px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 22px;
+            overflow-x: auto;
+        }
+        html[data-theme="dark"] .profile-tabs {
+            background: #162033;
+            border-color: #293548;
+        }
+        .profile-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 11px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.22s var(--ease-spring);
+        }
+        .profile-tab-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+        html[data-theme="dark"] .profile-tab-btn:hover {
+            background: #0f172a;
+            color: #f8fafc;
+        }
+        .profile-tab-btn.active {
+            background: linear-gradient(135deg, #103288, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(20, 61, 153, 0.28);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: contentSwapIn 0.35s var(--ease-out-expo) both;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        .panel-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 20px;
+        }
+        .panel-title {
+            margin: 0 0 4px 0;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .panel-desc {
+            margin: 0 0 18px 0;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 18px;
+        }
+        .book-card {
+            background: var(--card-bg);
+            padding: 14px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            cursor: pointer;
+        }
+        .book-cover {
+            width: 100%;
+            height: 190px;
+            object-fit: contain;
+            padding: 10px;
+        }
+        .book-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin: 0;
+        }
+        .book-author {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+        }
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .book-meta .badge {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            border: 1px solid #dbeafe;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 16px;
+            color: var(--muted);
+        }
+        html[data-theme="dark"] .empty-state {
+            border-color: #334155;
+        }
+        .empty-state h4 {
+            margin: 8px 0 6px 0;
+            color: var(--text-main);
+            font-size: 16px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 820px) {
+            .settings-grid { grid-template-columns: 1fr; }
+            .profile-hero-body { padding: 0 18px 20px 18px; }
+            .profile-identity, .profile-stats-row { padding-top: 10px; }
+        }
+
+        .theme-choice-group {
+            display: inline-flex;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        html[data-theme="dark"] .theme-choice-group {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .theme-choice-btn {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .theme-choice-btn.active {
+            background: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+        }
+
+        footer {
+            padding: 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="brand" href="index.html">
+            <img src="book.svg" alt="Logo Perpustakaan Skaweb">
+            <span>Perpustakaan Skaweb</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="index.html#books">Buku</a>
+            <div class="dropdown">
+                <a href="tutorials.html" class="nav-item-btn">
+                    Tutorials
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </a>
+                <div class="dropdown-menu">
+                    <a href="tutorials.html?topic=html">HTML</a>
+                    <a href="tutorials.html?topic=css">CSS</a>
+                    <a href="tutorials.html?topic=js">JavaScript (JS)</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="tutorials.html?topic=python">Python</a>
+                    <a href="tutorials.html?topic=mysql">MySQL</a>
+                </div>
+            </div>
+            <a href="more.html">More</a>
+            <a href="about.html">About</a>
+            <a href="profile.html" class="active">Profil</a>
+            <a href="login.html" class="nav-btn-logout">Keluar</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <!-- PROFILE HERO CARD -->
+        <section class="profile-hero-card reveal">
+            <div class="profile-cover"></div>
+            <div class="profile-hero-body">
+                <label class="avatar-editor" for="avatarFileInput" title="Klik untuk ganti foto profil">
+                    <div class="avatar-circle" id="heroAvatarCircle">U</div>
+                    <span class="avatar-cam-badge" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </span>
+                </label>
+                <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+
+                <div class="profile-identity">
+                    <h1 class="profile-display-name" id="heroDisplayName">Memuat profil...</h1>
+                    <div class="profile-submeta">
+                        <span id="heroUsername">@-</span>
+                        <span>&bull;</span>
+                        <span id="heroEmail">-</span>
+                        <span class="provider-pill" id="heroProviderBadge">Email</span>
+                    </div>
+                    <p class="profile-bio-text" id="heroBio"></p>
+                </div>
+
+                <div class="profile-stats-row">
+                    <div class="mini-stat">
+                        <strong id="statBookmarks">0</strong>
+                        <span>Favorit</span>
+                    </div>
+                    <div class="mini-stat" id="miniStatAddedWrap" style="display:none;">
+                        <strong id="statAdded">0</strong>
+                        <span>Ditambahkan</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABS -->
+        <div class="profile-tabs" role="tablist">
+            <button type="button" class="profile-tab-btn active" data-tab="bookmarks" role="tab">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Bookmark &amp; Favorit
+            </button>
+            <button type="button" class="profile-tab-btn" data-tab="mybooks" id="myBooksTabBtn" role="tab" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                Kelola Buku
+            </button>
+            <button type="button" class="profile-tab-btn" data-tab="settings" role="tab">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.42 1.07H21a2 2 0 1 1 0 4h-.09c-.65.07-1.16.47-1.51 1z"/></svg>
+                Edit Profil &amp; Pengaturan
+            </button>
+        </div>
+
+        <!-- TAB 1: BOOKMARKS -->
+        <section class="tab-panel active" id="tab-bookmarks">
+            <div class="panel-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                    <div>
+                        <h2 class="panel-title">Buku Favorit / Bookmark</h2>
+                        <p class="panel-desc" style="margin-bottom:0;">Koleksi buku yang kamu simpan agar mudah dibaca kembali.</p>
+                    </div>
+                    <a href="index.html#books" class="btn-secondary-soft" style="text-decoration:none;">Jelajahi Buku &rarr;</a>
+                </div>
+                <div id="bookmarksGrid" class="books-grid"></div>
+                <div id="bookmarksEmpty" class="empty-state" style="display:none;">
+                    <h4>Belum ada buku favorit</h4>
+                    <p>Buka halaman koleksi buku lalu klik ikon hati untuk menyimpan bookmark.</p>
+                    <a href="index.html#books" class="btn-add-book" style="text-decoration:none;margin-top:8px;">Cari Buku Sekarang</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: MY ADDED BOOKS -->
+        <section class="tab-panel" id="tab-mybooks">
+            <div class="panel-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                    <div>
+                        <h2 class="panel-title">Buku yang Saya Tambahkan</h2>
+                        <p class="panel-desc" style="margin-bottom:0;">Kelola buku yang sudah kamu unggah ke database Perpustakaan Skaweb.</p>
+                    </div>
+                    <a href="admin.html" class="btn-add-book" style="text-decoration:none;">Buka Panel Admin &rarr;</a>
+                </div>
+                <div id="myBooksGrid" class="books-grid"></div>
+                <div id="myBooksEmpty" class="empty-state" style="display:none;">
+                    <h4>Belum ada buku yang ditambahkan</h4>
+                    <p>Kamu bisa menambahkan buku baru lengkap dengan cover &amp; ringkasan melalui beranda.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: EDIT PROFIL & PENGATURAN -->
+        <section class="tab-panel" id="tab-settings">
+            <div class="settings-grid">
+
+                <!-- Edit Profile Form -->
+                <div class="panel-card">
+                    <h2 class="panel-title">Edit Informasi Profil</h2>
+                    <p class="panel-desc">Perbarui nama tampilan, username, bio, dan foto profil kustom kamu.</p>
+                    <form id="profileForm">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+                            <label for="avatarFileInput" class="btn-secondary-soft" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                                Ganti Foto Profil
+                            </label>
+                            <button type="button" class="btn-danger-soft" id="removeAvatarBtn">Hapus Foto</button>
+                            <span style="font-size:12px;color:var(--muted);" id="avatarUploadNote">PNG, JPG, WEBP, GIF (maks. 3 MB)</span>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label for="editDisplayName">Nama Tampilan</label>
+                                <input id="editDisplayName" type="text" required maxlength="60">
+                            </div>
+                            <div class="form-field">
+                                <label for="editUsername">Username</label>
+                                <input id="editUsername" type="text" required maxlength="32">
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="editEmail">Email (Terdaftar)</label>
+                            <input id="editEmail" type="email" disabled>
+                        </div>
+                        <div class="form-field">
+                            <label for="editBio">Bio Singkat</label>
+                            <textarea id="editBio" placeholder="Ceritakan sedikit tentang kamu atau topik yang sedang dipelajari..." maxlength="400"></textarea>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button type="submit" class="btn-add-book" id="saveProfileBtn">Simpan Profil</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div>
+                    <!-- App Preferences -->
+                    <div class="panel-card">
+                        <h2 class="panel-title">Pengaturan Tampilan</h2>
+                        <p class="panel-desc">Preferensi disimpan langsung ke akun database kamu.</p>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Tema Warna</h4>
+                                <p>Pilih mode terang atau gelap</p>
+                            </div>
+                            <div class="theme-choice-group">
+                                <button type="button" class="theme-choice-btn active" data-theme-val="light">Terang</button>
+                                <button type="button" class="theme-choice-btn" data-theme-val="dark">Gelap</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Kurangi Animasi</h4>
+                                <p>Membuat halaman lebih tenang &amp; hemat daya</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingReduceMotion">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Notifikasi Email</h4>
+                                <p>Info buku &amp; tutorial terbaru</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingEmailNotif" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Kategori Default Beranda</h4>
+                                <p>Filter buku awal saat membuka beranda</p>
+                            </div>
+                            <select id="settingDefaultCategory" style="padding:7px 10px;border-radius:9px;border:1px solid #cbd5e1;font-family:inherit;font-size:13px;">
+                                <option value="all">Semua</option>
+                                <option value="web">Web</option>
+                                <option value="backend">Backend &amp; DB</option>
+                                <option value="python">Python</option>
+                                <option value="lua">Lua</option>
+                            </select>
+                        </div>
+
+                        <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                            <button type="button" class="btn-add-book" id="saveSettingsBtn">Simpan Pengaturan</button>
+                        </div>
+                    </div>
+
+                    <!-- Security / Change Password -->
+                    <div class="panel-card">
+                        <h2 class="panel-title">Keamanan &amp; Password</h2>
+                        <p class="panel-desc" id="passwordCardDesc">Ubah password akun secara berkala agar tetap aman.</p>
+                        <form id="passwordForm">
+                            <div class="form-field" id="currentPwWrap">
+                                <label for="currentPasswordInput">Password Saat Ini</label>
+                                <input id="currentPasswordInput" type="password" autocomplete="current-password">
+                            </div>
+                            <div class="form-field">
+                                <label for="newPasswordInput">Password Baru</label>
+                                <input id="newPasswordInput" type="password" minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="confirmNewPasswordInput">Konfirmasi Password Baru</label>
+                                <input id="confirmNewPasswordInput" type="password" minlength="6" autocomplete="new-password" placeholder="Ulangi password baru" required>
+                            </div>
+                            <div style="display:flex;justify-content:flex-end;">
+                                <button type="submit" class="btn-secondary-soft" id="savePasswordBtn">Perbarui Password</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="book.svg" alt="Logo Perpustakaan Skaweb">
+                <span>Perpustakaan Skaweb</span>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#books">Buku</a>
+                <a href="tutorials.html">Tutorials</a>
+                <a href="more.html">More</a>
+                <a href="about.html">About</a>
+            </div>
+            <p style="margin:0;">&copy; 2025 Perpustakaan Skaweb. Seluruh hak cipta dilindungi.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="effects.js" defer></script>
+    <script>
+        let currentUser = null;
+        let selectedTheme = 'light';
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        }
+
+        function setThemeButtons(theme) {
+            selectedTheme = theme === 'dark' ? 'dark' : 'light';
+            document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.themeVal === selectedTheme);
+            });
+        }
+
+        function renderUser(user) {
+            currentUser = user;
+            const name = user.displayName || user.username;
+            const initial = name.trim().charAt(0).toUpperCase() || 'U';
+            document.getElementById('heroDisplayName').textContent = name;
+            document.getElementById('heroUsername').textContent = '@' + user.username;
+            document.getElementById('heroEmail').textContent = user.email;
+            document.getElementById('heroBio').textContent = user.bio || 'Belum ada bio. Tambahkan bio di tab Edit Profil & Pengaturan.';
+            document.getElementById('statBookmarks').textContent = (user.stats && user.stats.bookmarkCount) || 0;
+            document.getElementById('statAdded').textContent = (user.stats && user.stats.booksAdded) || 0;
+
+            const badge = document.getElementById('heroProviderBadge');
+            if (user.isAdmin) {
+                badge.textContent = 'Admin • ' + (user.authProvider === 'google' ? 'Google' : 'Email');
+                badge.className = 'provider-pill';
+                badge.style.background = '#fef3c7';
+                badge.style.color = '#92400e';
+                badge.style.borderColor = '#fcd34d';
+                document.getElementById('myBooksTabBtn').style.display = 'inline-flex';
+                document.getElementById('miniStatAddedWrap').style.display = 'block';
+            } else if (user.authProvider === 'google') {
+                badge.textContent = 'Google Account';
+                badge.className = 'provider-pill google';
+            } else {
+                badge.textContent = 'Akun Email';
+                badge.className = 'provider-pill';
+            }
+
+            const avatarCircle = document.getElementById('heroAvatarCircle');
+            if (user.avatarUrl) {
+                avatarCircle.innerHTML = `<img src="${esc(user.avatarUrl)}" alt="${esc(name)}">`;
+            } else {
+                avatarCircle.textContent = initial;
+            }
+
+            document.getElementById('editDisplayName').value = user.displayName || '';
+            document.getElementById('editUsername').value = user.username || '';
+            document.getElementById('editEmail').value = user.email || '';
+            document.getElementById('editBio').value = user.bio || '';
+
+            const s = user.settings || {};
+            setThemeButtons(s.theme || 'light');
+            document.getElementById('settingReduceMotion').checked = Boolean(s.reduceMotion);
+            document.getElementById('settingEmailNotif').checked = s.emailNotifications !== false;
+            document.getElementById('settingDefaultCategory').value = s.defaultCategory || 'all';
+
+            // Supabase updateUser authenticates via active session JWT
+            const currentPwWrap = document.getElementById('currentPwWrap');
+            const currentPwInput = document.getElementById('currentPasswordInput');
+            currentPwWrap.style.display = 'none';
+            currentPwInput.required = false;
+            document.getElementById('passwordCardDesc').textContent = user.hasPassword
+                ? 'Ubah password akun Supabase kamu secara aman.'
+                : 'Akun Google ini belum punya password email. Kamu bisa menambahkan password di sini.';
+
+            if (window.SkawebAuth) {
+                window.SkawebAuth.applySettings(s);
+                window.SkawebAuth.renderNavbarUser(user);
+            }
+        }
+
+        async function loadBookmarks() {
+            const grid = document.getElementById('bookmarksGrid');
+            const empty = document.getElementById('bookmarksEmpty');
+            if (!window.sb || !currentUser) return;
+            try {
+                const { data, error } = await window.sb
+                    .from('bookmarks')
+                    .select('book_id, books(*)')
+                    .eq('user_id', currentUser.id)
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                const list = (data || []).map(r => r.books).filter(Boolean);
+                document.getElementById('statBookmarks').textContent = list.length;
+                grid.innerHTML = '';
+                if (!list.length) {
+                    empty.style.display = 'block';
+                    return;
+                }
+                empty.style.display = 'none';
+                list.forEach((b, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'book-card stagger-item';
+                    card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
+                    card.innerHTML = `
+                        <div class="book-cover-wrap">
+                            <button type="button" class="bookmark-btn active" title="Hapus dari favorit" aria-label="Hapus dari favorit">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            </button>
+                            <img class="book-cover" src="${esc(b.cover || 'book.svg')}" alt="${esc(b.title)}" onerror="this.src='book.svg';">
+                        </div>
+                        <h3 class="book-title">${esc(b.title)}</h3>
+                        <p class="book-author">Penulis: ${esc(b.author)}</p>
+                        <div class="book-meta">
+                            <span class="badge">${esc(b.tag)}</span>
+                        </div>
+                    `;
+                    card.querySelector('.bookmark-btn').addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        await window.sb.from('bookmarks').delete()
+                            .eq('user_id', currentUser.id).eq('book_id', b.id);
+                        window.showToast('Dihapus dari favorit.', 'info');
+                        loadBookmarks();
+                    });
+                    card.addEventListener('click', () => {
+                        if (b.url) window.open(b.url, '_blank', 'noopener,noreferrer');
+                        else window.location.href = `more.html?id=${b.id}`;
+                    });
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadMyBooks() {
+            const grid = document.getElementById('myBooksGrid');
+            const empty = document.getElementById('myBooksEmpty');
+            if (!window.sb || !currentUser) return;
+            try {
+                const { data, error } = await window.sb
+                    .from('books')
+                    .select('*')
+                    .eq('created_by', currentUser.id)
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                const list = data || [];
+                document.getElementById('statAdded').textContent = list.length;
+                grid.innerHTML = '';
+                if (!list.length) {
+                    empty.style.display = 'block';
+                    return;
+                }
+                empty.style.display = 'none';
+                list.forEach((b, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'book-card stagger-item';
+                    card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
+                    card.innerHTML = `
+                        <div class="book-cover-wrap">
+                            <img class="book-cover" src="${esc(b.cover || 'book.svg')}" alt="${esc(b.title)}" onerror="this.src='book.svg';">
+                        </div>
+                        <h3 class="book-title">${esc(b.title)}</h3>
+                        <p class="book-author">Penulis: ${esc(b.author)}</p>
+                        <div class="book-meta">
+                            <span class="badge">${esc(b.tag)}</span>
+                            <button type="button" class="btn-danger-soft">Hapus</button>
+                        </div>
+                    `;
+                    card.querySelector('.btn-danger-soft').addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        if (!confirm(`Hapus buku "${b.title}" dari database?`)) return;
+                        const { error: delErr } = await window.sb.from('books').delete().eq('id', b.id);
+                        if (!delErr) {
+                            window.showToast('Buku berhasil dihapus.', 'success');
+                            loadMyBooks();
+                            loadBookmarks();
+                        } else {
+                            window.showToast(delErr.message || 'Gagal menghapus buku.', 'error');
+                        }
+                    });
+                    card.addEventListener('click', () => {
+                        if (b.url) window.open(b.url, '_blank', 'noopener,noreferrer');
+                        else window.location.href = `more.html?id=${b.id}`;
+                    });
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Tabs
+        document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.tab;
+                document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + key));
+            });
+        });
+
+        // Upload custom avatar to Supabase Storage
+        document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !currentUser) return;
+            try {
+                document.getElementById('avatarUploadNote').textContent = 'Mengunggah foto...';
+                const publicUrl = await window.uploadSkawebImage('avatars', file, 'avatar');
+                const { error } = await window.sb
+                    .from('profiles')
+                    .update({ avatar_url: publicUrl })
+                    .eq('id', currentUser.id);
+                if (error) throw error;
+                currentUser.avatarUrl = publicUrl;
+                renderUser(currentUser);
+                document.getElementById('avatarUploadNote').textContent = 'Foto profil tersimpan!';
+                window.showToast('Foto profil berhasil diperbarui!', 'success');
+            } catch (err) {
+                document.getElementById('avatarUploadNote').textContent = 'PNG, JPG, WEBP, GIF (maks. 3 MB)';
+                window.showToast(err.message || 'Gagal mengunggah foto profil.', 'error');
+            } finally {
+                e.target.value = '';
+            }
+        });
+
+        document.getElementById('removeAvatarBtn').addEventListener('click', async () => {
+            if (!currentUser) return;
+            const { error } = await window.sb
+                .from('profiles')
+                .update({ avatar_url: '' })
+                .eq('id', currentUser.id);
+            if (!error) {
+                currentUser.avatarUrl = '';
+                document.getElementById('avatarUploadNote').textContent = 'PNG, JPG, WEBP, GIF (maks. 3 MB)';
+                renderUser(currentUser);
+                window.showToast('Foto profil dihapus.', 'info');
+            } else {
+                window.showToast(error.message || 'Gagal menghapus foto.', 'error');
+            }
+        });
+
+        // Save Profile Form
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const btn = document.getElementById('saveProfileBtn');
+            const displayName = document.getElementById('editDisplayName').value.trim();
+            const username = document.getElementById('editUsername').value.trim();
+            const bio = document.getElementById('editBio').value.trim();
+            if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+                window.showToast('Username 3-32 karakter (huruf, angka, titik, _, atau -).', 'error');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+            try {
+                const { error } = await window.sb
+                    .from('profiles')
+                    .update({ display_name: displayName, username, bio })
+                    .eq('id', currentUser.id);
+                if (error) {
+                    const msg = /duplicate|unique/i.test(error.message)
+                        ? 'Username sudah digunakan akun lain.'
+                        : error.message;
+                    window.showToast(msg, 'error');
+                    return;
+                }
+                currentUser.displayName = displayName;
+                currentUser.username = username;
+                currentUser.bio = bio;
+                try { sessionStorage.setItem('currentUser', displayName); } catch (e2) {}
+                renderUser(currentUser);
+                window.showToast('Profil berhasil disimpan!', 'success');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan Profil';
+            }
+        });
+
+        // Theme buttons instant preview
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setThemeButtons(btn.dataset.themeVal);
+                document.documentElement.dataset.theme = selectedTheme;
+            });
+        });
+
+        // Save Settings
+        document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+            if (!currentUser) return;
+            const btn = document.getElementById('saveSettingsBtn');
+            const reduceMotion = document.getElementById('settingReduceMotion').checked;
+            const emailNotifications = document.getElementById('settingEmailNotif').checked;
+            const defaultCategory = document.getElementById('settingDefaultCategory').value;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+            try {
+                const { error } = await window.sb
+                    .from('profiles')
+                    .update({
+                        theme: selectedTheme,
+                        reduce_motion: reduceMotion,
+                        email_notifications: emailNotifications,
+                        default_category: defaultCategory
+                    })
+                    .eq('id', currentUser.id);
+                if (error) throw error;
+                currentUser.settings = { theme: selectedTheme, reduceMotion, emailNotifications, defaultCategory };
+                renderUser(currentUser);
+                window.showToast('Pengaturan berhasil disimpan!', 'success');
+            } catch (err) {
+                window.showToast(err.message || 'Gagal menyimpan pengaturan.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan Pengaturan';
+            }
+        });
+
+        // Change / Set Password via Supabase Auth
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPassword = document.getElementById('newPasswordInput').value;
+            const confirmPw = document.getElementById('confirmNewPasswordInput').value;
+            if (newPassword !== confirmPw) {
+                window.showToast('Konfirmasi password baru tidak cocok.', 'error');
+                return;
+            }
+            const { error } = await window.sb.auth.updateUser({ password: newPassword });
+            if (error) {
+                window.showToast(error.message || 'Gagal memperbarui password.', 'error');
+                return;
+            }
+            document.getElementById('passwordForm').reset();
+            if (currentUser) currentUser.hasPassword = true;
+            renderUser(currentUser);
+            window.showToast('Password berhasil diperbarui!', 'success');
+        });
+
+        document.addEventListener('skaweb:auth-ready', (e) => {
+            if (!e.detail) return;
+            renderUser(e.detail);
+            loadBookmarks();
+            loadMyBooks();
+        });
+    </script>
+</body>
+</html>

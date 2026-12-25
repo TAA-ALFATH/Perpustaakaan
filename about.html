@@ -6,6 +6,7 @@
     <title>About - Perpustakaan Skaweb</title>
     <link rel="icon" href="book.svg" type="image/png">
     <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="theme.css">
     <style>
         :root{ 
             --nav-blue: #143d99; 
@@ -165,17 +166,6 @@
             body, .navbar, main.container { animation: none; }
         }
     </style>
-    <script>
-        (function(){
-            try{
-                if(!sessionStorage.getItem('currentUser')){
-                    window.location.href = 'login.html';
-                }
-            }catch(e){
-                window.location.href = 'login.html';
-            }
-        })();
-    </script>
 </head>
 <body>
 
@@ -207,39 +197,38 @@
 
             <a href="more.html">More</a>
             <a href="about.html" class="active">About</a>
+            <a href="profile.html">Profil</a>
             <a href="login.html" class="nav-btn-logout">Keluar</a>
         </div>
     </nav>
 
     <main class="container">
-        <section class="profile-section">
-            <a href="" download="" aria-label="Download profile image">
-                <img src="" alt="Profile Photo" class="profile-photo">
-            </a>
+        <section class="profile-section reveal">
+            <div class="profile-avatar-fallback" aria-label="Avatar Perpustakaan Skaweb">PS</div>
 
-            <a href="#" class="profile-name">Nama</a>
-            <p class="profile-role">Library & Education Platform Developer</p>
+            <a href="#" class="profile-name">Perpustakaan Skaweb</a>
+            <p class="profile-role">Library &amp; Education Platform Developer</p>
             <p class="profile-desc">
                 Perpustakaan Skaweb adalah platform edukasi digital modern yang dirancang untuk membantu pengguna
                 menggali materi pemrograman, video playlist terstruktur, dan referensi buku secara lebih mudah, cepat, dan interaktif. Cocok untuk Anak RPL.
             </p>
 
             <div class="profile-links">
-                <a href="#" class="profile-link">GitHub</a>
-                <a href="#" class="profile-link">Email</a>
-                <a href="#" class="profile-link">LinkedIn</a>
+                <a href="index.html" class="profile-link">Beranda</a>
+                <a href="tutorials.html" class="profile-link">Playlist Video</a>
+                <a href="more.html" class="profile-link">Komunitas</a>
             </div>
 
             <div class="stats">
-                <div class="stat-card">
-                    <p class="stat-number">12+</p>
-                    <p class="stat-label">Playlist & Modul Belajar</p>
+                <div class="stat-card reveal" style="transition-delay: 0.08s">
+                    <p class="stat-number" data-count="12" data-suffix="+">12+</p>
+                    <p class="stat-label">Playlist &amp; Modul Belajar</p>
                 </div>
-                <div class="stat-card">
-                    <p class="stat-number">8+</p>
+                <div class="stat-card reveal" style="transition-delay: 0.16s">
+                    <p class="stat-number" data-count="8" data-suffix="+">8+</p>
                     <p class="stat-label">Buku Referensi</p>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card reveal" style="transition-delay: 0.24s">
                     <p class="stat-number">24/7</p>
                     <p class="stat-label">Akses Belajar Online</p>
                 </div>
@@ -248,8 +237,25 @@
     </main>
 
     <footer class="footer">
-        © 2025 Perpustakaan Skaweb. Seluruh hak cipta dilindungi.
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="book.svg" alt="Logo Perpustakaan Skaweb">
+                <span>Perpustakaan Skaweb</span>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#books">Buku</a>
+                <a href="tutorials.html">Tutorials</a>
+                <a href="more.html">More</a>
+                <a href="about.html">About</a>
+                <a href="profile.html">Profil</a>
+            </div>
+            <p style="margin:0;">© 2025 Perpustakaan Skaweb. Seluruh hak cipta dilindungi.</p>
+        </div>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="effects.js" defer></script>
 
 </body>
 </html>

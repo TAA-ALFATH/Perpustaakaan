@@ -81,7 +81,7 @@
     "title": "Belajar PHP",
     "author": "Lina Marlina",
     "isbn": "978-999-0000-1",
-    "cover": "php.png",
+    "cover": "PHP-logo.svg.png",
     "tag": "Programming",
     "description": "Panduan lengkap belajar PHP untuk web development",
     "content": "Bab 1: Pengenalan PHP\\n\\nPHP adalah bahasa pemrograman server-side",

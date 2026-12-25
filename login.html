@@ -1,306 +1,592 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <link rel="icon" type="image/png" href="book.svg">
+    <title>Masuk &amp; Daftar - Perpustakaan Skaweb</title>
+    <link rel="icon" type="image/svg+xml" href="book.svg">
     <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="theme.css">
 
     <style>
-        /* Layout: center page vertically & horizontally */
-        html,
-        body {
-            height: 100%;
+        html, body {
+            min-height: 100%;
             margin: 0;
         }
 
         body {
-            font-family: 'Segoe UI', Inter, Arial, sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Inter, Arial, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #0e3084;
+            padding: 24px 0;
+            position: relative;
+            overflow-x: hidden;
+            background-color: #0b2466;
             background-image:
-                linear-gradient(135deg, rgba(12, 38, 108, 0.86) 0%, rgba(20, 60, 160, 0.8) 100%),
+                linear-gradient(125deg, rgba(8, 26, 78, 0.90) 0%, rgba(18, 56, 152, 0.80) 45%, rgba(14, 116, 144, 0.76) 100%),
                 url("batik_banner.webp");
-            background-size: auto, 340px;
+            background-size: auto, 320px;
             background-repeat: no-repeat, repeat;
             background-position: center, center;
             color: #0f172a;
+            animation: batikDrift 40s linear infinite, pageFadeIn 0.5s ease-out both;
         }
 
-        /* Card container */
+        .login-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(55px);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 11s ease-in-out infinite alternate;
+        }
+        .login-orb-1 {
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 70%);
+            top: -90px;
+            left: -80px;
+        }
+        .login-orb-2 {
+            width: 360px;
+            height: 360px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%);
+            bottom: -120px;
+            right: -90px;
+            animation-delay: -4s;
+        }
+
         .container {
             width: 100%;
-            max-width: 420px;
-            padding: 20px;
+            max-width: 460px;
+            padding: 0 18px;
+            position: relative;
+            z-index: 2;
         }
 
         .card {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             padding: 32px 28px;
-            border-radius: 16px;
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 22px;
+            box-shadow: 0 24px 60px rgba(8, 26, 78, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            animation: cardEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
         }
 
-        h2 {
-            color: #0f172a;
-            margin: 0 0 6px 0;
-            font-size: 22px;
-            font-weight: 800;
+        .card.shake {
+            animation: cardShake 0.42s ease-in-out;
+        }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #1d4ed8;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .brand-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #2563eb;
+            animation: pulseDot 2s infinite;
+        }
+
+        .card-header {
             display: flex;
             align-items: center;
+            gap: 12px;
+            margin-bottom: 4px;
         }
-
+        .title-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        h2 {
+            color: #0f172a;
+            margin: 0;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
         h4 {
-            margin: 0 0 20px 0;
+            margin: 0 0 18px 0;
             color: #64748b;
             font-weight: 500;
-            font-size: 14px;
+            font-size: 13.5px;
         }
 
-        .title-logo {
-            width: 32px;
-            height: 32px;
-            vertical-align: middle;
-            margin-right: 10px;
-            object-fit: cover;
-            border-radius: 6px;
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 18px;
+            gap: 4px;
+        }
+        .auth-tab {
+            border: 0;
+            background: transparent;
+            color: #475569;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 9px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+        .auth-tab.active {
+            background: #ffffff;
+            color: #103288;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
 
-        form {
-            margin-top: 8px;
+        .auth-panel {
+            display: none;
+            animation: panelFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .auth-panel.active {
+            display: block;
+        }
+        @keyframes panelFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         label {
             font-weight: 700;
-            font-size: 13px;
+            font-size: 12.5px;
             color: #334155;
             display: block;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         input[type="text"],
+        input[type="email"],
         input[type="password"] {
             width: 100%;
             padding: 11px 13px;
-            margin: 6px 0 12px 0;
+            margin: 5px 0 8px 0;
             box-sizing: border-box;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 14px;
+            font-family: inherit;
             background: #f8fafc;
             color: #0f172a;
             transition: all 0.2s;
         }
 
-        input[type="text"]:focus,
-        input[type="password"]:focus {
+        input:focus {
             outline: none;
             border-color: #1d4ed8;
             background: #ffffff;
             box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
         }
 
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 42px; }
+        .pw-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-54%);
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            display: inline-flex;
+        }
+        .pw-toggle:hover {
+            color: #1d4ed8;
+            background: #eff6ff;
+        }
+
         .btn {
-            background: linear-gradient(135deg, #10348a 0%, #163f9e 100%);
+            background: linear-gradient(135deg, #103288 0%, #1d4ed8 100%);
             color: white;
             border: 0;
             padding: 12px 16px;
-            border-radius: 8px;
+            border-radius: 11px;
+            font-family: inherit;
             font-weight: 700;
             cursor: pointer;
             width: 100%;
-            margin-top: 14px;
-            font-size: 15px;
-            box-shadow: 0 4px 12px rgba(16, 52, 138, 0.25);
-            transition: all 0.2s;
+            margin-top: 10px;
+            font-size: 14.5px;
+            box-shadow: 0 8px 20px rgba(16, 52, 138, 0.28);
+            transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease;
+        }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(16, 52, 138, 0.36);
+        }
+        .btn:disabled {
+            opacity: 0.72;
+            cursor: not-allowed;
         }
 
-        .btn:hover {
-            background: linear-gradient(135deg, #0d2a70 0%, #10348a 100%);
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0 14px 0;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .google-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+        }
+        .google-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
             transform: translateY(-1px);
         }
 
         .message {
             margin-top: 12px;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
+            min-height: 20px;
+            line-height: 1.45;
         }
+        .message.error { color: #dc2626; }
+        .message.success { color: #059669; }
+        .message.info { color: #1d4ed8; }
 
-        .message.error {
-            color: #ef4444
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
         }
-
-        .message.success {
-            color: #059669
-        }
-
-        @keyframes pageFadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes cardEnter {
-            from { opacity: 0; transform: translateY(24px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        body { animation: pageFadeIn 0.45s ease-out both; }
-        .card { animation: cardEnter 0.65s ease-out 0.08s both; }
-        @media (prefers-reduced-motion: reduce) {
-            body, .card { animation: none; }
+        @media (max-width: 480px) {
+            .form-row-2 { grid-template-columns: 1fr; gap: 0; }
+            .card { padding: 26px 20px; }
         }
     </style>
-
 </head>
 
 <body>
 
+    <div class="login-orb login-orb-1"></div>
+    <div class="login-orb login-orb-2"></div>
+
     <div class="container">
-        <div class="card">
-            <h2><img class="title-logo" src="book.svg" alt="logo">Login</h2>
-            <h4>Masuk untuk melihat</h4>
+        <div class="card" id="loginCard">
+            <div class="brand-pill">Perpustakaan Skaweb &bull; Supabase Cloud</div>
+            <div class="card-header">
+                <img class="title-logo" src="book.svg" alt="logo">
+                <h2 id="authHeading">Masuk Akun</h2>
+            </div>
+            <h4 id="authSub">Masuk menggunakan email atau akun Google Anda</h4>
 
-            <form id="loginForm" onsubmit="handleLogin(event)">
-                <label for="username">Username</label>
-                <input id="username" type="text" placeholder="email atau username" autocomplete="username">
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">Masuk</button>
+                <button type="button" class="auth-tab" data-tab="register" role="tab" aria-selected="false">Daftar Akun</button>
+            </div>
 
-                <label for="password">Password</label>
-                <input id="password" type="password" placeholder="password" autocomplete="current-password">
+            <!-- PANEL MASUK -->
+            <div class="auth-panel active" id="panel-login">
+                <form id="loginForm">
+                    <label for="loginEmail">Email</label>
+                    <input id="loginEmail" type="email" placeholder="contoh@email.com" autocomplete="email" required>
 
-                <button class="btn" type="submit">Masuk</button>
-                <div id="message" class="message" role="status" aria-live="polite"></div>
-            </form>
+                    <label for="loginPassword">Password</label>
+                    <div class="pw-wrap">
+                        <input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                        <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Lihat password">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+
+                    <button class="btn" id="loginSubmitBtn" type="submit">Masuk</button>
+                </form>
+            </div>
+
+            <!-- PANEL DAFTAR -->
+            <div class="auth-panel" id="panel-register">
+                <form id="registerForm">
+                    <label for="regDisplayName">Nama Lengkap</label>
+                    <input id="regDisplayName" type="text" placeholder="Nama tampilan Anda" autocomplete="name" required>
+
+                    <div class="form-row-2">
+                        <div>
+                            <label for="regUsername">Username</label>
+                            <input id="regUsername" type="text" placeholder="nama_user" autocomplete="username" minlength="3" required>
+                        </div>
+                        <div>
+                            <label for="regEmail">Email</label>
+                            <input id="regEmail" type="email" placeholder="nama@email.com" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div>
+                            <label for="regPassword">Password</label>
+                            <input id="regPassword" type="password" placeholder="Min. 6 karakter" autocomplete="new-password" minlength="6" required>
+                        </div>
+                        <div>
+                            <label for="regPasswordConfirm">Konfirmasi</label>
+                            <input id="regPasswordConfirm" type="password" placeholder="Ulangi password" autocomplete="new-password" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <button class="btn" id="regSubmitBtn" type="submit">Buat Akun Baru</button>
+                </form>
+            </div>
+
+            <div class="divider">atau lanjutkan dengan</div>
+
+            <button type="button" class="google-btn" id="googleSignInBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Sign in with Google</span>
+            </button>
+
+            <div id="message" class="message" role="status" aria-live="polite"></div>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script>
         (function () {
-            // CONFIG: allowed users (username only). For stronger protection, replace password strings
-            // below with SHA-256 hashes (use the helper to generate hashes), then remove plaintext passwords.
-            const allowedUsers = [
-                { username: 'skarisa', password: 'yes' }
-            ];
+            const card = document.getElementById('loginCard');
+            const messageEl = document.getElementById('message');
 
-            // Security params
-            const MAX_FAILED = 5; // lock after 5 failed attempts
-            const LOCK_MS = 5 * 60 * 1000; // 5 minutes lock
-
-            // store computed password hashes in-memory
-            const passwordHashMap = new Map();
-
-            // helper: SHA-256 hex
-            async function sha256Hex(text) {
-                const enc = new TextEncoder();
-                const data = enc.encode(text);
-                const hash = await crypto.subtle.digest('SHA-256', data);
-                const arr = Array.from(new Uint8Array(hash));
-                return arr.map(b => b.toString(16).padStart(2, '0')).join('');
+            function showMessage(text, type) {
+                messageEl.textContent = text;
+                messageEl.className = 'message ' + type;
+                if (type === 'error') {
+                    card.classList.remove('shake');
+                    void card.offsetWidth;
+                    card.classList.add('shake');
+                }
             }
 
-            // prepare hash map (pre-compute hashes for configured passwords)
-            (async function prepare() {
-                for (const u of allowedUsers) {
-                    if (u.password) {
-                        try {
-                            const h = await sha256Hex(u.password);
-                            passwordHashMap.set(u.username, h);
-                        } catch (e) {
-                            console.error('Hash error', e);
-                        }
-                    }
+            function redirectHome(btn, text) {
+                showMessage(text, 'success');
+                if (btn) {
+                    btn.textContent = 'Mengalihkan...';
+                    btn.disabled = true;
+                    btn.style.background = 'linear-gradient(135deg, #059669, #10b981)';
+                }
+                setTimeout(() => {
+                    document.body.classList.add('page-leaving');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 200);
+                }, 600);
+            }
+
+            function friendlyAuthError(err) {
+                const msg = (err && err.message) || '';
+                if (/Invalid login credentials/i.test(msg)) return 'Email atau password salah.';
+                if (/Email not confirmed/i.test(msg)) return 'Email belum dikonfirmasi. Cek inbox Anda terlebih dahulu.';
+                if (/User already registered/i.test(msg)) return 'Email sudah terdaftar. Silakan masuk.';
+                if (/provider is not enabled/i.test(msg)) {
+                    return 'Login Google belum diaktifkan di Supabase Dashboard (Authentication → Providers → Google).';
+                }
+                return msg || 'Terjadi kesalahan autentikasi.';
+            }
+
+            // Tabs switch
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const key = tab.dataset.tab;
+                    document.querySelectorAll('.auth-tab').forEach(t => {
+                        t.classList.toggle('active', t === tab);
+                        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+                    });
+                    document.querySelectorAll('.auth-panel').forEach(p => {
+                        p.classList.toggle('active', p.id === 'panel-' + key);
+                    });
+                    document.getElementById('authHeading').textContent = key === 'login' ? 'Masuk Akun' : 'Daftar Akun';
+                    document.getElementById('authSub').textContent = key === 'login'
+                        ? 'Masuk menggunakan email atau akun Google Anda'
+                        : 'Buat akun baru untuk menyimpan bookmark & menambahkan buku';
+                    messageEl.textContent = '';
+                    messageEl.className = 'message';
+                });
+            });
+
+            // Password toggle
+            document.querySelectorAll('.pw-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById(btn.dataset.target);
+                    if (input) input.type = input.type === 'password' ? 'text' : 'password';
+                });
+            });
+
+            // Redirect if already logged in
+            (async function checkSession() {
+                if (!window.sb) return;
+                const { data } = await window.sb.auth.getSession();
+                if (data && data.session) {
+                    window.location.href = 'index.html';
                 }
             })();
 
-            // rate limit helpers stored in localStorage so lock persists across reloads
-            function getFailedRecord(username) {
+            // Login with Email & Password
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!window.sb) return showMessage('Supabase belum terhubung.', 'error');
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const btn = document.getElementById('loginSubmitBtn');
+
+                btn.disabled = true;
+                btn.textContent = 'Memeriksa...';
                 try {
-                    const raw = localStorage.getItem('login_failed_' + username);
-                    return raw ? JSON.parse(raw) : { count: 0, lockUntil: 0 };
-                } catch (e) {
-                    return { count: 0, lockUntil: 0 };
+                    const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+                    if (error) {
+                        showMessage(friendlyAuthError(error), 'error');
+                        btn.disabled = false;
+                        btn.textContent = 'Masuk';
+                        return;
+                    }
+                    const name = (data.user.user_metadata && data.user.user_metadata.display_name) || email.split('@')[0];
+                    try { sessionStorage.setItem('currentUser', name); } catch (e2) {}
+                    redirectHome(btn, `Login berhasil! Selamat datang ${name}.`);
+                } catch (err) {
+                    showMessage(friendlyAuthError(err), 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk';
                 }
-            }
-            function setFailedRecord(username, record) {
-                localStorage.setItem('login_failed_' + username, JSON.stringify(record));
-            }
+            });
 
-            // show message
-            function showMessage(element, text, type) {
-                element.textContent = text;
-                element.className = 'message ' + type;
-            }
+            // Register new account
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!window.sb) return showMessage('Supabase belum terhubung.', 'error');
+                const displayName = document.getElementById('regDisplayName').value.trim();
+                const username = document.getElementById('regUsername').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+                const password = document.getElementById('regPassword').value;
+                const confirm = document.getElementById('regPasswordConfirm').value;
+                const btn = document.getElementById('regSubmitBtn');
 
-            // handle login
-            async function handleLogin(event) {
-                event.preventDefault();
-                const username = document.getElementById('username').value.trim();
-                const password = document.getElementById('password').value;
-                const messageEl = document.getElementById('message');
-
-                if (!username || !password) {
-                    showMessage(messageEl, 'Masukkan username dan password.', 'error');
+                if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+                    showMessage('Username 3-32 karakter (huruf, angka, titik, _, atau -).', 'error');
+                    return;
+                }
+                if (password !== confirm) {
+                    showMessage('Konfirmasi password tidak cocok.', 'error');
                     return;
                 }
 
-                // check lock
-                const rec = getFailedRecord(username);
-                const now = Date.now();
-                if (rec.lockUntil && now < rec.lockUntil) {
-                    const secs = Math.ceil((rec.lockUntil - now) / 1000);
-                    showMessage(messageEl, `Akun terkunci. Coba lagi dalam ${secs} detik.`, 'error');
-                    return;
-                }
-
-                // compute hash of provided password
-                let inputHash;
+                btn.disabled = true;
+                btn.textContent = 'Mendaftarkan...';
                 try {
-                    inputHash = await sha256Hex(password);
-                } catch (e) {
-                    console.error(e);
-                    showMessage(messageEl, 'Terjadi kesalahan hashing.', 'error');
-                    return;
+                    const redirectUrl = new URL('index.html', window.location.href).href;
+                    const { data, error } = await window.sb.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            emailRedirectTo: redirectUrl,
+                            data: { display_name: displayName, username }
+                        }
+                    });
+                    if (error) {
+                        showMessage(friendlyAuthError(error), 'error');
+                        btn.disabled = false;
+                        btn.textContent = 'Buat Akun Baru';
+                        return;
+                    }
+                    if (data.session) {
+                        try { sessionStorage.setItem('currentUser', displayName); } catch (e2) {}
+                        redirectHome(btn, 'Akun berhasil dibuat! Mengalihkan...');
+                    } else {
+                        showMessage('Pendaftaran berhasil! Silakan cek email Anda untuk mengonfirmasi akun lalu masuk.', 'success');
+                        btn.disabled = false;
+                        btn.textContent = 'Buat Akun Baru';
+                    }
+                } catch (err) {
+                    showMessage(friendlyAuthError(err), 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Buat Akun Baru';
                 }
+            });
 
-                // get stored hash (if we precomputed it)
-                const storedHash = passwordHashMap.get(username);
-
-                if (storedHash && inputHash === storedHash) {
-                    // success
-                    showMessage(messageEl, 'Login berhasil! Selamat datang ' + username, 'success');
-                    // use sessionStorage instead of localStorage for session
-                    sessionStorage.setItem('currentUser', username);
-                    // reset failed record
-                    setFailedRecord(username, { count: 0, lockUntil: 0 });
-                    setTimeout(() => window.location.href = 'index.html', 1200);
-                    return;
+            // Sign in with Google OAuth via Supabase
+            document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+                if (!window.sb) return showMessage('Supabase belum terhubung.', 'error');
+                const btn = document.getElementById('googleSignInBtn');
+                btn.disabled = true;
+                showMessage('Mengarahkan ke Google...', 'info');
+                try {
+                    const redirectUrl = new URL('index.html', window.location.href).href;
+                    const { error } = await window.sb.auth.signInWithOAuth({
+                        provider: 'google',
+                        options: { redirectTo: redirectUrl }
+                    });
+                    if (error) {
+                        showMessage(friendlyAuthError(error), 'error');
+                        btn.disabled = false;
+                    }
+                } catch (err) {
+                    showMessage(friendlyAuthError(err), 'error');
+                    btn.disabled = false;
                 }
-
-                // If no precomputed hash (user not found) or mismatch
-                // increment failed attempts
-                rec.count = (rec.count || 0) + 1;
-                if (rec.count >= MAX_FAILED) {
-                    rec.lockUntil = Date.now() + LOCK_MS;
-                    showMessage(messageEl, 'Terlalu banyak percobaan. Akun dikunci sementara.', 'error');
-                } else {
-                    showMessage(messageEl, 'Username atau password salah!', 'error');
-                }
-                setFailedRecord(username, rec);
-                document.getElementById('loginForm').reset();
-            }
-
-            // attach handler
-            window.handleLogin = handleLogin;
-
-            // expose helper to generate password hash (for admin use)
-            window.generatePasswordHash = async function (pw) {
-                return await sha256Hex(pw);
-            };
+            });
         })();
     </script>
-
 </body>
 
 </html>
