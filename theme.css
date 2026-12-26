@@ -1690,3 +1690,345 @@ html[data-reduce-motion="1"] .reveal {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* ================================================================
+   V3: Folder Kategori, PDF Preview Reader, Video Bookmark & Admin
+   ================================================================ */
+
+.folders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.folder-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease, border-color 0.22s ease, background 0.22s ease;
+}
+.folder-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: #93c5fd;
+}
+.folder-card.active {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #2563eb;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.16);
+}
+.folder-icon-wrap {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #b45309;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease-spring);
+}
+.folder-card.all-folder .folder-icon-wrap {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  color: #1d4ed8;
+}
+.folder-card.active .folder-icon-wrap {
+  background: linear-gradient(135deg, #103288, #1d4ed8);
+  color: #ffffff;
+}
+.folder-card:hover .folder-icon-wrap {
+  transform: scale(1.1) rotate(-4deg);
+}
+.folder-info {
+  min-width: 0;
+  flex: 1;
+}
+.folder-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.folder-count {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.folder-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+.folder-back-btn {
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  color: #1d4ed8;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.folder-back-btn:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+/* PDF Preview Modal */
+.pdf-modal-card {
+  width: 100%;
+  max-width: 960px;
+  height: 86vh;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.4);
+  animation: modalIn 0.3s var(--ease-out-expo) both;
+}
+.pdf-modal-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pdf-modal-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #0f172a;
+}
+
+/* Video Bookmark Button */
+.video-bm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-spring), background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.video-bm-btn:hover {
+  border-color: #fda4af;
+  color: #e11d48;
+  transform: translateY(-1px);
+}
+.video-bm-btn.active {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.ep-bm-btn {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-self: flex-start;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-spring), color 0.2s ease;
+}
+.ep-bm-btn:hover { color: #e11d48; transform: scale(1.18); }
+.ep-bm-btn.active { color: #e11d48; }
+
+/* Profile Sub-filter Pills */
+.subfilter-bar {
+  display: inline-flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.subfilter-btn {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.subfilter-btn.active {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.22);
+}
+
+/* Video Card in Profile / Tutorials */
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.video-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s ease, border-color 0.22s ease;
+}
+.video-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: #93c5fd;
+}
+.video-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0f172a;
+  overflow: hidden;
+}
+.video-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-card-body {
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.video-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+.video-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Dynamic community cards */
+.community-dynamic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.community-item-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease, border-color 0.22s ease;
+}
+.community-item-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: #93c5fd;
+}
+.community-platform-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+}
+
+/* Dark theme overrides for V3 */
+html[data-theme="dark"] .folder-card,
+html[data-theme="dark"] .video-card,
+html[data-theme="dark"] .community-item-card,
+html[data-theme="dark"] .pdf-modal-card {
+  background: #162033 !important;
+  border-color: #293548 !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .folder-card.active {
+  background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%) !important;
+  border-color: #3b82f6 !important;
+}
+html[data-theme="dark"] .folder-name,
+html[data-theme="dark"] .video-card-title {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .folder-count,
+html[data-theme="dark"] .video-card-meta {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .folder-breadcrumb {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #bfdbfe;
+}
+html[data-theme="dark"] .folder-back-btn,
+html[data-theme="dark"] .video-bm-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+html[data-theme="dark"] .video-bm-btn.active {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+}
+html[data-theme="dark"] .subfilter-bar {
+  background: #0f172a;
+  border-color: #334155;
+}
+html[data-theme="dark"] .subfilter-btn { color: #cbd5e1; }
+html[data-theme="dark"] .pdf-modal-header { border-color: #293548; }

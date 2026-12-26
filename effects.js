@@ -215,9 +215,10 @@
           }
 
           // Load profile + stats in parallel
-          const [profRes, bmRes, booksRes] = await Promise.all([
+          const [profRes, bmRes, vbmRes, booksRes] = await Promise.all([
             window.sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
             window.sb.from('bookmarks').select('book_id', { count: 'exact', head: true }).eq('user_id', authUser.id),
+            window.sb.from('video_bookmarks').select('video_id', { count: 'exact', head: true }).eq('user_id', authUser.id),
             window.sb.from('books').select('id', { count: 'exact', head: true }).eq('created_by', authUser.id)
           ]);
 
@@ -240,7 +241,8 @@
             profile = inserted || null;
           }
 
-          const user = formatUser(authUser, profile, bmRes.count || 0, booksRes.count || 0);
+          const totalFavs = (bmRes.count || 0) + (vbmRes.count || 0);
+          const user = formatUser(authUser, profile, totalFavs, booksRes.count || 0);
           this.currentUser = user;
           window.CURRENT_USER = user;
           try {

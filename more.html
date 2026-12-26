@@ -758,6 +758,12 @@
                 <button class="filter-pill" onclick="filterCommunity('forum', this)">Forum Web & Tanya Jawab</button>
             </div>
 
+            <!-- KOMUNITAS DARI PANEL ADMIN (SUPABASE) -->
+            <div id="adminCommunitiesWrap" style="display:none;margin-bottom:24px;">
+                <h3 style="margin:0 0 12px 0;font-size:17px;font-weight:800;">Komunitas Pilihan Admin</h3>
+                <div class="community-dynamic-grid" id="adminCommunitiesGrid"></div>
+            </div>
+
             <!-- Grid Kartu Komunitas -->
             <div class="cards-grid" id="communityGrid">
                 
@@ -1642,6 +1648,28 @@
             }
         }
 
+        async function loadAdminCommunities() {
+            const wrap = document.getElementById('adminCommunitiesWrap');
+            const grid = document.getElementById('adminCommunitiesGrid');
+            if (!window.sb || !wrap || !grid) return;
+            try {
+                const { data, error } = await window.sb.from('communities').select('*').order('id', { ascending: false });
+                if (error || !data || !data.length) return;
+                grid.innerHTML = data.map(c => `
+                    <div class="community-item-card">
+                        <span class="community-platform-badge">${escapeHtml(c.platform)} &bull; ${escapeHtml(c.category || 'Umum')}</span>
+                        <h4 style="margin:2px 0;font-size:16px;font-weight:800;">${escapeHtml(c.name)}</h4>
+                        <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.5;flex:1;">${escapeHtml(c.description || '')}</p>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
+                            <span style="font-size:11.5px;color:var(--muted);font-weight:600;">${escapeHtml(c.member_label || '')}</span>
+                            <a href="${escapeHtml(c.invite_url)}" target="_blank" rel="noopener noreferrer" class="btn-add-book" style="text-decoration:none;padding:7px 14px;font-size:12.5px;">Gabung &rarr;</a>
+                        </div>
+                    </div>
+                `).join('');
+                wrap.style.display = 'block';
+            } catch (e) {}
+        }
+
         // Inisialisasi saat DOM siap
         document.addEventListener('DOMContentLoaded', () => {
             // Cek hash URL awal (#community, #kursus, #lomba)
@@ -1655,6 +1683,9 @@
 
             // Cek jika halaman dibuka dengan ?id=...
             checkBookParam();
+
+            // Muat komunitas yang dikelola Admin dari Supabase
+            loadAdminCommunities();
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

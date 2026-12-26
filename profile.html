@@ -535,24 +535,58 @@
             </button>
         </div>
 
-        <!-- TAB 1: BOOKMARKS -->
+        <!-- TAB 1: BOOKMARKS (BUKU & VIDEO) -->
         <section class="tab-panel active" id="tab-bookmarks">
             <div class="panel-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                     <div>
-                        <h2 class="panel-title">Buku Favorit / Bookmark</h2>
-                        <p class="panel-desc" style="margin-bottom:0;">Koleksi buku yang kamu simpan agar mudah dibaca kembali.</p>
+                        <h2 class="panel-title">Bookmark &amp; Favorit Saya</h2>
+                        <p class="panel-desc" style="margin-bottom:0;">Semua buku dan video YouTube yang kamu simpan untuk ditonton atau dibaca kembali.</p>
                     </div>
-                    <a href="index.html#books" class="btn-secondary-soft" style="text-decoration:none;">Jelajahi Buku &rarr;</a>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="index.html#books" class="btn-secondary-soft" style="text-decoration:none;">Jelajahi Buku &rarr;</a>
+                        <a href="tutorials.html" class="btn-secondary-soft" style="text-decoration:none;">Lihat Video &rarr;</a>
+                    </div>
                 </div>
-                <div id="bookmarksGrid" class="books-grid"></div>
-                <div id="bookmarksEmpty" class="empty-state" style="display:none;">
-                    <h4>Belum ada buku favorit</h4>
-                    <p>Buka halaman koleksi buku lalu klik ikon hati untuk menyimpan bookmark.</p>
-                    <a href="index.html#books" class="btn-add-book" style="text-decoration:none;margin-top:8px;">Cari Buku Sekarang</a>
+
+                <div class="subfilter-bar" role="group" aria-label="Filter bookmark">
+                    <button type="button" class="subfilter-btn active" data-bm-filter="all">Semua (<span id="bmAllCount">0</span>)</button>
+                    <button type="button" class="subfilter-btn" data-bm-filter="books">Buku (<span id="bmBookCount">0</span>)</button>
+                    <button type="button" class="subfilter-btn" data-bm-filter="videos">Video (<span id="bmVideoCount">0</span>)</button>
+                </div>
+
+                <div id="bmBooksSection">
+                    <h3 style="margin:6px 0 12px 0;font-size:15px;font-weight:800;">Buku Favorit</h3>
+                    <div id="bookmarksGrid" class="books-grid"></div>
+                    <div id="bookmarksEmpty" class="empty-state" style="display:none;padding:24px;">
+                        <h4>Belum ada buku favorit</h4>
+                        <p style="margin:4px 0 0 0;">Klik ikon hati pada kartu buku di beranda untuk menyimpannya di sini.</p>
+                    </div>
+                </div>
+
+                <div id="bmVideosSection" style="margin-top:24px;">
+                    <h3 style="margin:6px 0 12px 0;font-size:15px;font-weight:800;">Video YouTube Favorit</h3>
+                    <div id="videoBookmarksGrid" class="videos-grid"></div>
+                    <div id="videoBookmarksEmpty" class="empty-state" style="display:none;padding:24px;">
+                        <h4>Belum ada video favorit</h4>
+                        <p style="margin:4px 0 0 0;">Klik ikon hati pada video di halaman Tutorials untuk menyimpannya di sini.</p>
+                    </div>
                 </div>
             </div>
         </section>
+
+        <!-- VIDEO PLAYER MODAL -->
+        <div class="modal-overlay" id="profileVideoModal" role="dialog" aria-modal="true">
+            <div class="pdf-modal-card" style="max-width:860px;height:auto;">
+                <div class="pdf-modal-header">
+                    <h3 class="modal-title" id="profileVideoTitle" style="font-size:16px;">Putar Video</h3>
+                    <button type="button" class="modal-close" id="closeProfileVideoBtn">&times;</button>
+                </div>
+                <div style="position:relative;padding-top:56.25%;background:#000;">
+                    <iframe id="profileVideoFrame" src="" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+                </div>
+            </div>
+        </div>
 
         <!-- TAB 2: MY ADDED BOOKS -->
         <section class="tab-panel" id="tab-mybooks">
@@ -796,58 +830,124 @@
         }
 
         async function loadBookmarks() {
-            const grid = document.getElementById('bookmarksGrid');
-            const empty = document.getElementById('bookmarksEmpty');
+            const bGrid = document.getElementById('bookmarksGrid');
+            const bEmpty = document.getElementById('bookmarksEmpty');
+            const vGrid = document.getElementById('videoBookmarksGrid');
+            const vEmpty = document.getElementById('videoBookmarksEmpty');
             if (!window.sb || !currentUser) return;
             try {
-                const { data, error } = await window.sb
-                    .from('bookmarks')
-                    .select('book_id, books(*)')
-                    .eq('user_id', currentUser.id)
-                    .order('created_at', { ascending: false });
-                if (error) throw error;
-                const list = (data || []).map(r => r.books).filter(Boolean);
-                document.getElementById('statBookmarks').textContent = list.length;
-                grid.innerHTML = '';
-                if (!list.length) {
-                    empty.style.display = 'block';
-                    return;
+                const [bmRes, vbmRes] = await Promise.all([
+                    window.sb.from('bookmarks').select('book_id, books(*)').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
+                    window.sb.from('video_bookmarks').select('video_id, videos(*)').eq('user_id', currentUser.id).order('created_at', { ascending: false })
+                ]);
+
+                const bookList = (bmRes.data || []).map(r => r.books).filter(Boolean);
+                const videoList = (vbmRes.data || []).map(r => r.videos).filter(Boolean);
+
+                document.getElementById('bmBookCount').textContent = bookList.length;
+                document.getElementById('bmVideoCount').textContent = videoList.length;
+                document.getElementById('bmAllCount').textContent = bookList.length + videoList.length;
+                document.getElementById('statBookmarks').textContent = bookList.length + videoList.length;
+
+                // Books
+                bGrid.innerHTML = '';
+                if (!bookList.length) {
+                    bEmpty.style.display = 'block';
+                } else {
+                    bEmpty.style.display = 'none';
+                    bookList.forEach((b, idx) => {
+                        const card = document.createElement('div');
+                        card.className = 'book-card stagger-item';
+                        card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
+                        card.innerHTML = `
+                            <div class="book-cover-wrap">
+                                <button type="button" class="bookmark-btn active" title="Hapus dari favorit">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                </button>
+                                <img class="book-cover" src="${esc(b.cover || 'book.svg')}" alt="${esc(b.title)}" onerror="this.src='book.svg';">
+                            </div>
+                            <h3 class="book-title">${esc(b.title)}</h3>
+                            <p class="book-author">Penulis: ${esc(b.author)}</p>
+                            <div class="book-meta"><span class="badge">${esc(b.tag)}</span></div>
+                        `;
+                        card.querySelector('.bookmark-btn').addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            await window.sb.from('bookmarks').delete().eq('user_id', currentUser.id).eq('book_id', b.id);
+                            window.showToast('Buku dihapus dari favorit.', 'info');
+                            loadBookmarks();
+                        });
+                        card.addEventListener('click', () => {
+                            if (b.url) window.open(b.url, '_blank', 'noopener,noreferrer');
+                            else window.location.href = `more.html?id=${b.id}`;
+                        });
+                        bGrid.appendChild(card);
+                    });
                 }
-                empty.style.display = 'none';
-                list.forEach((b, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'book-card stagger-item';
-                    card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
-                    card.innerHTML = `
-                        <div class="book-cover-wrap">
-                            <button type="button" class="bookmark-btn active" title="Hapus dari favorit" aria-label="Hapus dari favorit">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                            </button>
-                            <img class="book-cover" src="${esc(b.cover || 'book.svg')}" alt="${esc(b.title)}" onerror="this.src='book.svg';">
-                        </div>
-                        <h3 class="book-title">${esc(b.title)}</h3>
-                        <p class="book-author">Penulis: ${esc(b.author)}</p>
-                        <div class="book-meta">
-                            <span class="badge">${esc(b.tag)}</span>
-                        </div>
-                    `;
-                    card.querySelector('.bookmark-btn').addEventListener('click', async (e) => {
-                        e.stopPropagation();
-                        await window.sb.from('bookmarks').delete()
-                            .eq('user_id', currentUser.id).eq('book_id', b.id);
-                        window.showToast('Dihapus dari favorit.', 'info');
-                        loadBookmarks();
+
+                // Videos
+                vGrid.innerHTML = '';
+                if (!videoList.length) {
+                    vEmpty.style.display = 'block';
+                } else {
+                    vEmpty.style.display = 'none';
+                    videoList.forEach((v, idx) => {
+                        const card = document.createElement('div');
+                        card.className = 'video-card stagger-item';
+                        card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
+                        card.innerHTML = `
+                            <div class="video-thumb-wrap">
+                                <button type="button" class="bookmark-btn active" title="Hapus video dari favorit">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                </button>
+                                <img src="https://img.youtube.com/vi/${esc(v.youtube_id)}/mqdefault.jpg" alt="${esc(v.title)}">
+                            </div>
+                            <div class="video-card-body">
+                                <h4 class="video-card-title">${esc(v.title)}</h4>
+                                <div class="video-card-meta">
+                                    <span class="badge">${esc(v.category.toUpperCase())}</span>
+                                    <span>${esc(v.duration || v.level || '')}</span>
+                                </div>
+                            </div>
+                        `;
+                        card.querySelector('.bookmark-btn').addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            await window.sb.from('video_bookmarks').delete().eq('user_id', currentUser.id).eq('video_id', v.id);
+                            window.showToast('Video dihapus dari favorit.', 'info');
+                            loadBookmarks();
+                        });
+                        card.addEventListener('click', () => {
+                            document.getElementById('profileVideoTitle').textContent = v.title;
+                            document.getElementById('profileVideoFrame').src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?autoplay=1&rel=0`;
+                            document.getElementById('profileVideoModal').classList.add('open');
+                        });
+                        vGrid.appendChild(card);
                     });
-                    card.addEventListener('click', () => {
-                        if (b.url) window.open(b.url, '_blank', 'noopener,noreferrer');
-                        else window.location.href = `more.html?id=${b.id}`;
-                    });
-                    grid.appendChild(card);
-                });
+                }
             } catch (err) {
                 console.error(err);
             }
         }
+
+        // Sub-filter pills (Semua / Buku / Video)
+        document.querySelectorAll('[data-bm-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.bmFilter;
+                document.querySelectorAll('[data-bm-filter]').forEach(b => b.classList.toggle('active', b === btn));
+                document.getElementById('bmBooksSection').style.display = (mode === 'all' || mode === 'books') ? 'block' : 'none';
+                document.getElementById('bmVideosSection').style.display = (mode === 'all' || mode === 'videos') ? 'block' : 'none';
+            });
+        });
+
+        document.getElementById('closeProfileVideoBtn').addEventListener('click', () => {
+            document.getElementById('profileVideoModal').classList.remove('open');
+            document.getElementById('profileVideoFrame').src = '';
+        });
+        document.getElementById('profileVideoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'profileVideoModal') {
+                document.getElementById('profileVideoModal').classList.remove('open');
+                document.getElementById('profileVideoFrame').src = '';
+            }
+        });
 
         async function loadMyBooks() {
             const grid = document.getElementById('myBooksGrid');

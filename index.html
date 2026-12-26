@@ -767,6 +767,14 @@
                 </div>
             </div>
 
+            <!-- FOLDER KATEGORI BUKU -->
+            <div id="foldersGrid" class="folders-grid reveal" aria-label="Folder kategori buku"></div>
+
+            <div id="folderBreadcrumb" class="folder-breadcrumb" style="display:none;">
+                <span id="folderBreadcrumbText">Semua Folder</span>
+                <button type="button" class="folder-back-btn" id="folderBackBtn">&larr; Semua Folder</button>
+            </div>
+
             <!-- SEARCH BAR -->
             <div class="search-card reveal">
                 <div class="search-row">
@@ -801,11 +809,31 @@
 
     </main>
 
+    <!-- PDF PREVIEW MODAL (GOOGLE DRIVE READER) -->
+    <div class="modal-overlay" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+        <div class="pdf-modal-card">
+            <div class="pdf-modal-header">
+                <h3 class="modal-title" id="pdfModalTitle" style="font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Preview Buku</h3>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <a id="pdfOpenTabLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary-soft" style="text-decoration:none;padding:7px 12px;font-size:12.5px;">Tab Baru &nearr;</a>
+                    <button type="button" class="modal-close" id="closePdfModalBtn" aria-label="Tutup">&times;</button>
+                </div>
+            </div>
+            <iframe id="pdfModalFrame" class="pdf-modal-frame" src="" allow="autoplay"></iframe>
+        </div>
+    </div>
+
     <script>
         let books = [];
+        let categories = [];
+        let activeCategoryId = null;
         let activeFilter = 'all';
         let bookmarkedIds = new Set();
 
+        const foldersGrid = document.getElementById('foldersGrid');
+        const folderBreadcrumb = document.getElementById('folderBreadcrumb');
+        const folderBreadcrumbText = document.getElementById('folderBreadcrumbText');
+        const folderBackBtn = document.getElementById('folderBackBtn');
         const booksGrid = document.getElementById('booksGrid');
         const noResults = document.getElementById('noResults');
         const searchInput = document.getElementById('searchInput');
@@ -833,6 +861,102 @@
             }
         }
 
+        function getDrivePreviewUrl(book) {
+            if (book.drive_file_id) {
+                return `https://drive.google.com/file/d/${book.drive_file_id}/preview`;
+            }
+            const u = String(book.url || '');
+            const m = u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+            if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+            return '';
+        }
+
+        function openPdfPreview(book, previewUrl) {
+            document.getElementById('pdfModalTitle').textContent = book.title;
+            document.getElementById('pdfOpenTabLink').href = previewUrl;
+            document.getElementById('pdfModalFrame').src = previewUrl;
+            document.getElementById('pdfModal').classList.add('open');
+        }
+
+        function closePdfPreview() {
+            document.getElementById('pdfModal').classList.remove('open');
+            document.getElementById('pdfModalFrame').src = '';
+        }
+
+        document.getElementById('closePdfModalBtn').addEventListener('click', closePdfPreview);
+        document.getElementById('pdfModal').addEventListener('click', (e) => {
+            if (e.target.id === 'pdfModal') closePdfPreview();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePdfPreview();
+        });
+
+        function renderFolders() {
+            foldersGrid.innerHTML = '';
+            const countMap = new Map();
+            books.forEach(b => {
+                const cid = Number(b.category_id);
+                if (cid) countMap.set(cid, (countMap.get(cid) || 0) + 1);
+            });
+
+            const folderSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+
+            // "Semua Folder" card
+            const allCard = document.createElement('button');
+            allCard.type = 'button';
+            allCard.className = 'folder-card all-folder' + (activeCategoryId === null ? ' active' : '');
+            allCard.innerHTML = `
+                <div class="folder-icon-wrap">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
+                <div class="folder-info">
+                    <p class="folder-name">Semua Buku</p>
+                    <p class="folder-count">${books.length} buku</p>
+                </div>
+            `;
+            allCard.addEventListener('click', () => {
+                activeCategoryId = null;
+                renderFolders();
+                applyFilters();
+            });
+            foldersGrid.appendChild(allCard);
+
+            categories.forEach(cat => {
+                const count = countMap.get(Number(cat.id)) || 0;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'folder-card' + (Number(activeCategoryId) === Number(cat.id) ? ' active' : '');
+                btn.innerHTML = `
+                    <div class="folder-icon-wrap">${folderSvg}</div>
+                    <div class="folder-info">
+                        <p class="folder-name" title="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</p>
+                        <p class="folder-count">${count} buku${cat.drive_folder_id ? ' &bull; Drive' : ''}</p>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    activeCategoryId = Number(cat.id);
+                    renderFolders();
+                    applyFilters();
+                    folderBreadcrumb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+                foldersGrid.appendChild(btn);
+            });
+
+            if (activeCategoryId !== null) {
+                const cat = categories.find(c => Number(c.id) === Number(activeCategoryId));
+                folderBreadcrumbText.textContent = `Semua Folder  /  ${cat ? cat.name : 'Kategori'}`;
+                folderBreadcrumb.style.display = 'flex';
+            } else {
+                folderBreadcrumb.style.display = 'none';
+            }
+        }
+
+        folderBackBtn.addEventListener('click', () => {
+            activeCategoryId = null;
+            renderFolders();
+            applyFilters();
+        });
+
         async function loadBooks() {
             showSkeletons(4);
             if (!window.sb) {
@@ -843,13 +967,15 @@
             try {
                 const user = window.CURRENT_USER || null;
                 const booksReq = window.sb.from('books').select('*').order('id', { ascending: false });
+                const catsReq = window.sb.from('book_categories').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true });
                 const bmReq = user
                     ? window.sb.from('bookmarks').select('book_id').eq('user_id', user.id)
                     : Promise.resolve({ data: [] });
 
-                const [booksRes, bmRes] = await Promise.all([booksReq, bmReq]);
+                const [booksRes, catsRes, bmRes] = await Promise.all([booksReq, catsReq, bmReq]);
                 if (booksRes.error) throw booksRes.error;
 
+                categories = catsRes.data || [];
                 bookmarkedIds = new Set((bmRes.data || []).map(r => Number(r.book_id)));
                 books = (booksRes.data || []).map(b => ({
                     ...b,
@@ -867,10 +993,14 @@
                 heroCount.dataset.count = books.length;
                 heroCount.textContent = books.length + '+';
             }
+            renderFolders();
             applyFilters();
         }
 
         function matchesCategory(book, filterKey) {
+            if (activeCategoryId !== null && Number(book.category_id) !== Number(activeCategoryId)) {
+                return false;
+            }
             if (filterKey === 'all') return true;
             if (filterKey === 'favorites') return Boolean(book.isBookmarked);
             const hay = `${book.title} ${book.description || ''} ${book.tag || ''}`.toLowerCase();
@@ -888,7 +1018,9 @@
             if(!list.length){
                 noResults.textContent = activeFilter === 'favorites'
                     ? 'Belum ada buku favorit. Klik ikon hati pada buku untuk menyimpannya ke bookmark.'
-                    : 'Tidak ada buku yang cocok dengan kata kunci pencarian Anda.';
+                    : activeCategoryId !== null
+                        ? 'Belum ada buku di dalam folder kategori ini.'
+                        : 'Tidak ada buku yang cocok dengan kata kunci pencarian Anda.';
                 noResults.style.display = 'block';
                 return;
             }
@@ -902,6 +1034,7 @@
                 const bmActive = b.isBookmarked ? 'active' : '';
                 const bmLabel = b.isBookmarked ? 'Hapus dari favorit' : 'Simpan ke favorit';
                 const heartFill = b.isBookmarked ? 'currentColor' : 'none';
+                const drivePreview = getDrivePreviewUrl(b);
 
                 div.innerHTML = `
                     <div class="book-cover-wrap">
@@ -914,7 +1047,7 @@
                     <p class="book-author">Penulis: ${escapeHtml(b.author)}</p>
                     <div class="book-meta">
                         <div class="badge">${escapeHtml(b.tag)}</div>
-                        <div class="book-isbn">ISBN ${escapeHtml(b.isbn || '-')}</div>
+                        <div class="book-isbn">${drivePreview ? 'PDF Drive' : 'ISBN ' + escapeHtml(b.isbn || '-')}</div>
                     </div>
                 `;
 
@@ -925,7 +1058,9 @@
                 });
 
                 div.addEventListener('click', () => {
-                    if (b.url) {
+                    if (drivePreview) {
+                        openPdfPreview(b, drivePreview);
+                    } else if (b.url) {
                         window.open(b.url, '_blank', 'noopener,noreferrer');
                     } else {
                         window.location.href = `more.html?id=${b.id}`;
@@ -1013,7 +1148,9 @@
 
         clearBtn.addEventListener('click', ()=>{
             searchInput.value = '';
+            activeCategoryId = null;
             setActiveFilterChip('all');
+            renderFolders();
             applyFilters();
             searchInput.focus();
         });

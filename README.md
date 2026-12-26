@@ -5,10 +5,23 @@ Platform perpustakaan digital, video tutorial pemrograman, komunitas, dan bookma
 ## Fitur Utama
 
 - **Autentikasi Supabase (`login.html`)**: daftar akun baru (email + username + password), masuk dengan email, serta **Sign in with Google**.
-- **Database Buku (`public.books`)**: cari & filter buku, bookmark favorit, serta kelola buku penuh (tambah/edit/hapus + upload cover ke Supabase Storage) khusus di **Panel Admin (`admin.html`)**.
-- **Panel Admin & Database Viewer (`admin.html`)**: CRUD semua buku, statistik jumlah buku/user/bookmark, serta viewer tabel database `books`, `profiles`, dan `bookmarks` dengan fitur cari & export **CSV / JSON**.
-- **Bookmark / Favorit (`public.bookmarks`)**: simpan & hapus favorit langsung ke cloud, filter **Favorit Saya** di beranda, dan lihat semua bookmark di Profil.
-- **Profil & Pengaturan (`profile.html`)**: custom **foto profil** (upload ke bucket `avatars` / hapus foto), edit nama/username/bio, tema **Terang / Gelap**, kurangi animasi, notifikasi email, kategori default beranda, serta ubah/atur password.
+- **Folder Kategori & Preview PDF Drive (`index.html`)**: buku dikelompokkan dalam folder kategori (`public.book_categories`), pencarian, filter favorit, dan preview PDF Google Drive langsung di dalam halaman.
+- **Panel Admin Lengkap (`admin.html`)**:
+  - **Kelola Buku & Google Drive**: CRUD buku + upload PDF langsung ke Google Drive per folder kategori + tombol **Sync dari Drive**.
+  - **Folder Kategori**: kelola folder kategori buku.
+  - **Video YouTube**: tambah/edit/hapus link YouTube (tampil live di `tutorials.html` dengan tombol bookmark).
+  - **Komunitas**: kelola daftar komunitas (tampil live di `more.html`).
+  - **Database Viewer**: lihat seluruh tabel (`books`, `book_categories`, `videos`, `communities`, `profiles`, `bookmarks`, `video_bookmarks`) + export **CSV / JSON**.
+- **Bookmark Buku & Video (`profile.html`)**: filter `Semua` / `Buku` / `Video`, custom foto profil, tema **Terang / Gelap**, kurangi animasi, notifikasi email, kategori default beranda, serta ubah/atur password.
+
+## Mengaktifkan Auto-Sync & Upload Google Drive
+
+Edge Function `google-drive` sudah ter-deploy di Supabase. Untuk mengaktifkannya, tambahkan 4 **Secrets** di **Supabase Dashboard → Edge Functions → Secrets**:
+
+- `GOOGLE_DRIVE_CLIENT_ID` — OAuth Client ID akun Google khusus perpus
+- `GOOGLE_DRIVE_CLIENT_SECRET` — OAuth Client Secret pasangan dari Client ID di atas
+- `GOOGLE_DRIVE_REFRESH_TOKEN` — Refresh token akun Google khusus perpus (scope `https://www.googleapis.com/auth/drive.file` atau `drive`)
+- `GOOGLE_DRIVE_ROOT_FOLDER_ID` — ID folder induk `Perpustakaan` di Google Drive (bagian akhir URL folder Drive)
 
 ## Menjadikan Akun Sebagai Admin
 

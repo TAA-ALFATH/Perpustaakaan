@@ -207,8 +207,104 @@ function selectPlaylist(key) {
   const codeSnippetEl = document.getElementById('codeSnippet');
   if (codeSnippetEl) codeSnippetEl.textContent = data.snippet;
 
-  // Render Episodes
-  renderEpisodes(data.episodes);
+  // Render Episodes (from live Supabase DB when loaded)
+  renderEpisodes(getEpisodesForTopic(key, data));
+}
+
+let supabaseVideos = [];
+let bookmarkedVideoIds = new Set();
+let activeVideoDbId = null;
+
+function updateActiveVideoBookmarkBtn() {
+  const btn = document.getElementById('activeVideoBmBtn');
+  const label = document.getElementById('activeVideoBmLabel');
+  if (!btn) return;
+  if (!activeVideoDbId) {
+    btn.style.display = 'none';
+    return;
+  }
+  const active = bookmarkedVideoIds.has(Number(activeVideoDbId));
+  btn.style.display = 'inline-flex';
+  btn.classList.toggle('active', active);
+  const svg = btn.querySelector('svg');
+  if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
+  if (label) label.textContent = active ? 'Difavoritkan' : 'Favoritkan';
+}
+
+async function toggleVideoBookmark(videoId, btnEl) {
+  const user = window.CURRENT_USER;
+  if (!user || !window.sb) {
+    if (window.showToast) window.showToast('Silakan login terlebih dahulu.', 'error');
+    return;
+  }
+  const vid = Number(videoId);
+  const currently = bookmarkedVideoIds.has(vid);
+  try {
+    if (currently) {
+      const { error } = await window.sb.from('video_bookmarks').delete().eq('user_id', user.id).eq('video_id', vid);
+      if (error) throw error;
+      bookmarkedVideoIds.delete(vid);
+    } else {
+      const { error } = await window.sb.from('video_bookmarks').insert({ user_id: user.id, video_id: vid });
+      if (error) throw error;
+      bookmarkedVideoIds.add(vid);
+    }
+    const nowActive = !currently;
+    if (btnEl) {
+      btnEl.classList.toggle('active', nowActive);
+      const svg = btnEl.querySelector('svg');
+      if (svg) svg.setAttribute('fill', nowActive ? 'currentColor' : 'none');
+    }
+    if (Number(activeVideoDbId) === vid) updateActiveVideoBookmarkBtn();
+    if (window.showToast) {
+      window.showToast(nowActive ? 'Video ditambahkan ke Favorit!' : 'Video dihapus dari Favorit.', nowActive ? 'success' : 'info');
+    }
+    // Sync sidebar heart buttons matching same video id
+    document.querySelectorAll(`.ep-bm-btn[data-vid="${vid}"]`).forEach(el => {
+      el.classList.toggle('active', nowActive);
+      const svg = el.querySelector('svg');
+      if (svg) svg.setAttribute('fill', nowActive ? 'currentColor' : 'none');
+    });
+  } catch (err) {
+    if (window.showToast) window.showToast(err.message || 'Gagal menyimpan favorit video.', 'error');
+  }
+}
+
+async function loadSupabaseVideos() {
+  if (!window.sb) return;
+  try {
+    const user = window.CURRENT_USER || null;
+    const vReq = window.sb.from('videos').select('*').order('id', { ascending: false });
+    const bmReq = user
+      ? window.sb.from('video_bookmarks').select('video_id').eq('user_id', user.id)
+      : Promise.resolve({ data: [] });
+    const [vRes, bmRes] = await Promise.all([vReq, bmReq]);
+    if (!vRes.error && Array.isArray(vRes.data)) {
+      supabaseVideos = vRes.data;
+    }
+    bookmarkedVideoIds = new Set((bmRes.data || []).map(r => Number(r.video_id)));
+    // Re-render active playlist with live DB videos + bookmark state
+    const data = PLAYLISTS[activePlaylistKey] || PLAYLISTS.html;
+    renderEpisodes(getEpisodesForTopic(activePlaylistKey, data));
+  } catch (err) {
+    console.warn('Gagal memuat videos dari Supabase:', err);
+  }
+}
+
+function getEpisodesForTopic(key, data) {
+  const dbMatches = supabaseVideos
+    .filter(v => String(v.category || '').toLowerCase() === key)
+    .map(v => ({
+      dbId: v.id,
+      title: v.title,
+      videoId: v.youtube_id,
+      duration: v.duration || v.level || 'Video'
+    }));
+  if (dbMatches.length > 0) return dbMatches;
+  return data.episodes.map(ep => {
+    const match = supabaseVideos.find(v => v.youtube_id === ep.videoId);
+    return { ...ep, dbId: match ? match.id : null };
+  });
 }
 
 function renderEpisodes(episodes) {
@@ -219,24 +315,41 @@ function renderEpisodes(episodes) {
   const badgeEl = document.getElementById('videoCountBadge');
   if (badgeEl) badgeEl.textContent = `${episodes.length} Video`;
 
+  activeVideoDbId = episodes[0]?.dbId || null;
+  updateActiveVideoBookmarkBtn();
+
   episodes.forEach((ep, idx) => {
+    const isBm = ep.dbId && bookmarkedVideoIds.has(Number(ep.dbId));
     const itemEl = document.createElement('div');
     itemEl.className = 'episode-item stagger-item' + (idx === 0 ? ' active' : '');
     itemEl.style.animationDelay = `${Math.min(idx * 0.06, 0.36)}s`;
     itemEl.innerHTML = `
-      <img class="episode-thumb" src="https://img.youtube.com/vi/${ep.videoId}/mqdefault.jpg" alt="${escapeHtml(ep.title)}" onerror="this.src='book.svg';">
+      <img class="episode-thumb" src="https://img.youtube.com/vi/${escapeHtml(ep.videoId)}/mqdefault.jpg" alt="${escapeHtml(ep.title)}" onerror="this.src='book.svg';">
       <div class="episode-info">
         <h5 class="episode-title">${escapeHtml(ep.title)}</h5>
         <div class="episode-meta">
-          <span>⏱️ ${ep.duration}</span>
+          <span>${escapeHtml(ep.duration || '')}</span>
           <span>Ep. ${idx + 1}</span>
         </div>
       </div>
+      ${ep.dbId ? `<button type="button" class="ep-bm-btn ${isBm ? 'active' : ''}" data-vid="${ep.dbId}" title="Simpan ke favorit" aria-label="Favoritkan video">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="${isBm ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>` : ''}
     `;
+
+    const bmBtn = itemEl.querySelector('.ep-bm-btn');
+    if (bmBtn) {
+      bmBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleVideoBookmark(ep.dbId, bmBtn);
+      });
+    }
 
     itemEl.addEventListener('click', () => {
       document.querySelectorAll('.episode-item').forEach(el => el.classList.remove('active'));
       itemEl.classList.add('active');
+      activeVideoDbId = ep.dbId || null;
+      updateActiveVideoBookmarkBtn();
       const player = document.getElementById('ytPlayer');
       if (player) {
         player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ep.videoId)}?autoplay=1&rel=0`;
@@ -252,13 +365,20 @@ function renderEpisodes(episodes) {
 }
 
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"]/g, function(s) {
+  return String(str == null ? '' : str).replace(/[&<>"]/g, function(s) {
     return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[s];
   });
 }
 
 // Inisialisasi dari query parameter saat DOM siap
 document.addEventListener('DOMContentLoaded', () => {
+  const activeBmBtn = document.getElementById('activeVideoBmBtn');
+  if (activeBmBtn) {
+    activeBmBtn.addEventListener('click', () => {
+      if (activeVideoDbId) toggleVideoBookmark(activeVideoDbId, activeBmBtn);
+    });
+  }
+
   const urlParams = new URLSearchParams(window.location.search);
   const reqTopic = urlParams.get('topic');
   if (reqTopic && PLAYLISTS[reqTopic.toLowerCase()]) {
@@ -266,5 +386,10 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     selectPlaylist('html');
   }
+  loadSupabaseVideos();
+});
+
+document.addEventListener('skaweb:auth-ready', () => {
+  loadSupabaseVideos();
 });
 
