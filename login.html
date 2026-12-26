@@ -6,146 +6,168 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk &amp; Daftar - Perpustakaan Skaweb</title>
     <link rel="icon" type="image/svg+xml" href="book.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="responsive.css">
-    <link rel="stylesheet" href="theme.css">
 
     <style>
         html, body { min-height: 100%; margin: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Segoe UI', Inter, Arial, sans-serif;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            font-size: 15px;
             display: flex; align-items: center; justify-content: center;
-            padding: 24px 0; position: relative; overflow-x: hidden;
+            padding: 28px 0; position: relative; overflow-x: hidden;
             background-color: #0b2466;
-            background-image:
-                linear-gradient(125deg, rgba(8, 26, 78, 0.90) 0%, rgba(18, 56, 152, 0.80) 45%, rgba(14, 116, 144, 0.76) 100%),
-                url("batik_banner.webp");
-            background-size: auto, 320px; background-repeat: no-repeat, repeat; background-position: center, center;
+            background-image: url("batik_banner.webp");
+            background-size: 320px; background-repeat: repeat; background-position: center;
             color: #0f172a;
-            animation: batikDrift 40s linear infinite, pageFadeIn 0.5s ease-out both;
+            animation: batikDrift 44s linear infinite, pageFadeIn 0.4s ease-out both;
+            transition: opacity 0.2s ease;
         }
+        /* Flat solid navy overlay over batik texture (no gradient wash) */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-color: rgba(11, 36, 102, 0.88);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body.page-leaving { opacity: 0; }
 
-        .login-orb { position: fixed; border-radius: 50%; filter: blur(55px); pointer-events: none; z-index: 0; animation: orbFloat 11s ease-in-out infinite alternate; }
-        .login-orb-1 { width: 320px; height: 320px; background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 70%); top: -90px; left: -80px; }
-        .login-orb-2 { width: 360px; height: 360px; background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%); bottom: -120px; right: -90px; animation-delay: -4s; }
+        @keyframes batikDrift {
+            0% { background-position: 0px 0px; }
+            100% { background-position: 320px 160px; }
+        }
+        @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        .container { width: 100%; max-width: 470px; padding: 0 18px; position: relative; z-index: 2; }
+        .container { width: 100%; max-width: 472px; padding: 0 18px; position: relative; z-index: 2; }
         .card {
-            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            padding: 32px 28px; border-radius: 22px;
-            box-shadow: 0 24px 60px rgba(8, 26, 78, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            animation: cardEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+            background: #ffffff;
+            padding: 36px 32px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            animation: cardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
         }
-        .card.shake { animation: cardShake 0.42s ease-in-out; }
+        .card.shake { animation: cardShake 0.4s ease-in-out; }
 
-        @keyframes cardEnter { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes cardEnter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes cardShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 
-        .brand-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
-        .brand-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #2563eb; animation: pulseDot 2s infinite; }
-
-        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-        .title-logo { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
-        h2 { color: #0f172a; margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.4px; }
-        h4 { margin: 0 0 18px 0; color: #64748b; font-weight: 500; font-size: 13.5px; line-height: 1.45; }
-
-        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 18px; gap: 4px; }
-        .auth-tab { border: 0; background: transparent; color: #475569; font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 9px 12px; border-radius: 9px; cursor: pointer; transition: all 0.22s ease; }
-        .auth-tab.active { background: #fff; color: #103288; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
-
-        .auth-panel { display: none; animation: panelFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
-        .auth-panel.active { display: block; }
-        @keyframes panelFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-        label { font-weight: 700; font-size: 12.5px; color: #334155; display: block; margin-top: 8px; }
-        input[type="text"], input[type="email"], input[type="password"] {
-            width: 100%; padding: 11px 13px; margin: 5px 0 8px 0; box-sizing: border-box;
-            border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-family: inherit;
-            background: #f8fafc; color: #0f172a; transition: all 0.2s;
+        .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+        .title-logo { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; display: block; }
+        .brand-name {
+            font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+            text-transform: uppercase; color: #103288;
         }
-        input:focus { outline: none; border-color: #1d4ed8; background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15); }
+
+        h1 {
+            font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+            color: #0f172a; margin: 0 0 8px 0;
+            font-size: 34px; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em;
+        }
+        .auth-sub { margin: 0 0 22px 0; color: #475569; font-weight: 400; font-size: 15px; line-height: 1.5; }
+
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 20px; gap: 4px; }
+        .auth-tab { border: 0; background: transparent; color: #475569; font-family: inherit; font-size: 14px; font-weight: 600; padding: 9px 12px; border-radius: 7px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
+        .auth-tab.active { background: #ffffff; color: #103288; border: 1px solid #e2e8f0; }
+
+        .auth-panel { display: none; animation: panelFade 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .auth-panel.active { display: block; }
+        @keyframes panelFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        label { font-weight: 600; font-size: 13px; color: #1e293b; display: block; margin-top: 10px; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%; padding: 11px 13px; margin: 5px 0 8px 0;
+            border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: inherit;
+            background: #f8fafc; color: #0f172a; transition: border-color 0.18s ease, background 0.18s ease;
+        }
+        input:focus { outline: none; border-color: #103288; background: #ffffff; box-shadow: 0 0 0 2px rgba(16, 50, 136, 0.12); }
 
         .pw-wrap { position: relative; }
         .pw-wrap input { padding-right: 42px; }
-        .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-54%); border: 0; background: transparent; color: #64748b; cursor: pointer; padding: 6px; border-radius: 8px; display: inline-flex; }
-        .pw-toggle:hover { color: #1d4ed8; background: #eff6ff; }
+        .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-54%); border: 0; background: transparent; color: #64748b; cursor: pointer; padding: 6px; border-radius: 6px; display: inline-flex; }
+        .pw-toggle:hover { color: #103288; background: #f1f5f9; }
 
         /* Flexible OTP Input (supports 6-10 digits from Supabase) */
         .otp-single-input {
             width: 100%; margin: 16px 0 12px 0; padding: 14px 16px;
-            text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 8px;
-            font-family: 'Plus Jakarta Sans', Consolas, monospace;
-            border: 1.5px solid #cbd5e1; border-radius: 14px; background: #f8fafc; color: #0f172a;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+            text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 8px;
+            font-family: 'IBM Plex Sans', Consolas, monospace;
+            border: 1.5px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #0f172a;
+            transition: border-color 0.18s ease, background 0.18s ease;
         }
-        .otp-single-input::placeholder { letter-spacing: 6px; color: #94a3b8; font-weight: 600; font-size: 20px; }
-        .otp-single-input:focus { outline: none; border-color: #1d4ed8; background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18); transform: translateY(-1px); }
+        .otp-single-input::placeholder { letter-spacing: 6px; color: #94a3b8; font-weight: 500; font-size: 20px; }
+        .otp-single-input:focus { outline: none; border-color: #103288; background: #fff; box-shadow: 0 0 0 2px rgba(16, 50, 136, 0.12); }
         .otp-email-chip {
-            display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
-            color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px;
+            display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+            color: #103288; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px;
         }
-        .otp-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; }
-        .link-btn { border: 0; background: transparent; color: #1d4ed8; font-family: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 4px 2px; }
+        .otp-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+        .link-btn { border: 0; background: transparent; color: #103288; font-family: inherit; font-weight: 600; font-size: 13px; cursor: pointer; padding: 4px 2px; }
         .link-btn:hover:not(:disabled) { text-decoration: underline; }
         .link-btn:disabled { color: #94a3b8; cursor: not-allowed; }
 
         /* CAPTCHA Container */
-        .captcha-box { margin: 10px 0 6px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .captcha-box { margin: 12px 0 8px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
         .captcha-note {
-            width: 100%; font-size: 11.5px; color: #64748b; text-align: center;
-            background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 8px 10px; line-height: 1.45;
+            width: 100%; font-size: 12px; color: #475569; text-align: center;
+            background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 8px 10px; line-height: 1.45;
         }
         .captcha-note code { font-family: Consolas, monospace; background: #e2e8f0; padding: 1px 4px; border-radius: 4px; font-size: 11px; }
 
         .btn {
-            background: linear-gradient(135deg, #103288 0%, #1d4ed8 100%); color: white; border: 0;
-            padding: 12px 16px; border-radius: 11px; font-family: inherit; font-weight: 700; cursor: pointer;
-            width: 100%; margin-top: 10px; font-size: 14.5px; box-shadow: 0 8px 20px rgba(16, 52, 138, 0.28);
-            transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease;
+            background-color: #103288; color: #ffffff; border: 1px solid #103288;
+            padding: 12px 16px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer;
+            width: 100%; margin-top: 10px; font-size: 15px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+            transition: background-color 0.18s ease, transform 0.16s ease;
         }
-        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(16, 52, 138, 0.36); }
+        .btn:hover:not(:disabled) { background-color: #0b2466; border-color: #0b2466; transform: translateY(-1px); }
         .btn:disabled { opacity: 0.72; cursor: not-allowed; }
 
-        .divider { display: flex; align-items: center; gap: 10px; margin: 18px 0 14px 0; color: #94a3b8; font-size: 12px; font-weight: 600; }
+        .divider { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px 0; color: #64748b; font-size: 13px; font-weight: 500; }
         .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
 
         .google-btn {
             width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-            padding: 11px 14px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff;
-            color: #1e293b; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+            padding: 11px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff;
+            color: #0f172a; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
         }
-        .google-btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; transform: translateY(-1px); }
+        .google-btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
 
-        .message { margin-top: 12px; font-size: 13.5px; font-weight: 600; min-height: 20px; line-height: 1.45; }
-        .message.error { color: #dc2626; }
-        .message.success { color: #059669; }
-        .message.info { color: #1d4ed8; }
+        .message { margin-top: 12px; font-size: 14px; font-weight: 600; min-height: 20px; line-height: 1.45; }
+        .message.error { color: #b91c1c; }
+        .message.success { color: #047857; }
+        .message.info { color: #103288; }
 
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         @media (max-width: 480px) {
             .form-row-2 { grid-template-columns: 1fr; gap: 0; }
-            .card { padding: 26px 20px; }
-            .otp-group { gap: 5px; }
-            .otp-box { font-size: 19px; }
+            .card { padding: 28px 22px; }
+            h1 { font-size: 30px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body, .card, .auth-panel { animation: none; }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="login-orb login-orb-1"></div>
-    <div class="login-orb login-orb-2"></div>
-
     <div class="container">
         <div class="card" id="loginCard">
-            <div class="brand-pill">Perpustakaan Skaweb &bull; Supabase Cloud</div>
-            <div class="card-header">
-                <img class="title-logo" src="book.svg" alt="logo">
-                <h2 id="authHeading">Masuk Akun</h2>
+            <div class="brand-row">
+                <img class="title-logo" src="book.svg" alt="Perpustakaan Skaweb">
+                <span class="brand-name">Perpustakaan Skaweb</span>
             </div>
-            <h4 id="authSub">Masuk menggunakan email atau akun Google Anda</h4>
+            <h1 id="authHeading">Masuk Akun</h1>
+            <p class="auth-sub" id="authSub">Masuk menggunakan email atau akun Google Anda.</p>
 
             <div class="auth-tabs" id="authTabs" role="tablist">
                 <button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">Masuk</button>
@@ -276,7 +298,8 @@
                 if (btn) {
                     btn.textContent = 'Mengalihkan...';
                     btn.disabled = true;
-                    btn.style.background = 'linear-gradient(135deg, #059669, #10b981)';
+                    btn.style.backgroundColor = '#047857';
+                    btn.style.borderColor = '#047857';
                 }
                 setTimeout(() => {
                     document.body.classList.add('page-leaving');

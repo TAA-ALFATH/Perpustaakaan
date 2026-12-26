@@ -313,43 +313,16 @@
     update();
   }
 
-  /* 2. Decorative Orbs, Floating Particles & Wave in Batik Hero Banner */
+  /* 2. Crisp Wave Divider in Batik Hero Banner (no blurred glow blobs) */
   function initHeroEnhancements() {
     const hero = document.querySelector('.batik-hero-banner');
     if (!hero) return;
-
-    if (!hero.querySelector('.hero-orb')) {
-      ['hero-orb-1', 'hero-orb-2', 'hero-orb-3'].forEach((cls) => {
-        const orb = document.createElement('div');
-        orb.className = `hero-orb ${cls}`;
-        hero.prepend(orb);
-      });
-    }
-
-    if (!prefersReduced && !hero.querySelector('.hero-particles')) {
-      const layer = document.createElement('div');
-      layer.className = 'hero-particles';
-      const count = window.innerWidth < 640 ? 10 : 18;
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'hero-particle';
-        const size = 2 + Math.random() * 4;
-        dot.style.width = `${size}px`;
-        dot.style.height = `${size}px`;
-        dot.style.left = `${Math.random() * 100}%`;
-        dot.style.bottom = `${Math.random() * 40}%`;
-        dot.style.animationDuration = `${6 + Math.random() * 7}s`;
-        dot.style.animationDelay = `${Math.random() * 6}s`;
-        layer.appendChild(dot);
-      }
-      hero.prepend(layer);
-    }
 
     if (!hero.querySelector('.hero-wave')) {
       const wave = document.createElement('div');
       wave.className = 'hero-wave';
       wave.innerHTML =
-        '<svg viewBox="0 0 1440 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,24 C320,56 1120,-8 1440,28 L1440,48 L0,48 Z" fill="#f8fafc"/></svg>';
+        '<svg viewBox="0 0 1440 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,24 C320,56 1120,-8 1440,28 L1440,48 L0,48 Z" fill="#f4f6f9"/></svg>';
       hero.appendChild(wave);
     }
   }
