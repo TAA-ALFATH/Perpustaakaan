@@ -14,6 +14,21 @@ Platform perpustakaan digital, video tutorial pemrograman, komunitas, dan bookma
   - **Database Viewer**: lihat seluruh tabel (`books`, `book_categories`, `videos`, `communities`, `profiles`, `bookmarks`, `video_bookmarks`) + export **CSV / JSON**.
 - **Bookmark Buku & Video (`profile.html`)**: filter `Semua` / `Buku` / `Video`, custom foto profil, tema **Terang / Gelap**, kurangi animasi, notifikasi email, kategori default beranda, serta ubah/atur password.
 
+## Mengaktifkan Verifikasi Kode 6 Angka & CAPTCHA saat Daftar Email
+
+1. **Email OTP 6 Angka** (Supabase Dashboard → **Authentication → Providers → Email**):
+   - Aktifkan **Confirm email**.
+   - Buka **Authentication → Email Templates → Confirm signup**, ubah isi template agar menampilkan kode **`{{ .Token }}`**:
+     ```html
+     <h2>Kode Verifikasi Perpustakaan Skaweb</h2>
+     <p>Masukkan kode 6 angka berikut untuk memverifikasi email Anda:</p>
+     <h1 style="letter-spacing:6px;">{{ .Token }}</h1>
+     ```
+2. **CAPTCHA Protection** (Supabase Auth mendukung **Cloudflare Turnstile** atau **hCaptcha** — bukan reCAPTCHA langsung):
+   - Buat widget gratis di [Cloudflare Turnstile](https://dash.cloudflare.com/) (rekomendasi, tanpa puzzle gambar) atau [hCaptcha](https://www.hcaptcha.com/).
+   - Masukkan **Sitekey publik** ke `CAPTCHA_CONFIG.siteKey` di [supabase-config.js](supabase-config.js).
+   - Masukkan **Secret Key** di **Supabase Dashboard → Authentication → Bot and Abuse Protection → Enable CAPTCHA protection** → **Save**.
+
 ## Mengaktifkan Auto-Sync & Upload Google Drive
 
 Edge Function `google-drive` sudah ter-deploy di Supabase. Untuk mengaktifkannya, tambahkan 4 **Secrets** di **Supabase Dashboard → Edge Functions → Secrets**:
