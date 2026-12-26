@@ -71,15 +71,16 @@
         .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-54%); border: 0; background: transparent; color: #64748b; cursor: pointer; padding: 6px; border-radius: 8px; display: inline-flex; }
         .pw-toggle:hover { color: #1d4ed8; background: #eff6ff; }
 
-        /* 6-Digit OTP Boxes */
-        .otp-group { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 16px 0 12px 0; }
-        .otp-box {
-            width: 100%; aspect-ratio: 1 / 1.15; text-align: center; font-size: 22px; font-weight: 800;
+        /* Flexible OTP Input (supports 6-10 digits from Supabase) */
+        .otp-single-input {
+            width: 100%; margin: 16px 0 12px 0; padding: 14px 16px;
+            text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 8px;
             font-family: 'Plus Jakarta Sans', Consolas, monospace;
-            border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; color: #0f172a;
+            border: 1.5px solid #cbd5e1; border-radius: 14px; background: #f8fafc; color: #0f172a;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
         }
-        .otp-box:focus { outline: none; border-color: #1d4ed8; background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18); transform: translateY(-2px); }
+        .otp-single-input::placeholder { letter-spacing: 6px; color: #94a3b8; font-weight: 600; font-size: 20px; }
+        .otp-single-input:focus { outline: none; border-color: #1d4ed8; background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18); transform: translateY(-1px); }
         .otp-email-chip {
             display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
             color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px;
@@ -201,25 +202,18 @@
 
                     <div class="captcha-box" id="registerCaptchaWrap"></div>
 
-                    <button class="btn" id="regSubmitBtn" type="submit">Daftar &amp; Kirim Kode 6 Digit</button>
+                    <button class="btn" id="regSubmitBtn" type="submit">Daftar &amp; Kirim Kode Verifikasi</button>
                 </form>
             </div>
 
-            <!-- PANEL VERIFIKASI KODE OTP 6 ANGKA -->
+            <!-- PANEL VERIFIKASI KODE OTP -->
             <div class="auth-panel" id="panel-otp">
                 <span class="otp-email-chip" id="otpEmailLabel">-</span>
                 <p style="margin:6px 0 2px 0;font-size:13.5px;color:#475569;line-height:1.5;">
-                    Masukkan <strong>6 angka kode verifikasi</strong> yang telah dikirim ke email Anda.
+                    Masukkan <strong>kode verifikasi (6–10 angka)</strong> yang telah dikirim ke email Anda.
                 </p>
                 <form id="otpForm">
-                    <div class="otp-group" id="otpGroup" aria-label="Kode verifikasi 6 angka">
-                        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" required>
-                        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" required>
-                        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" required>
-                        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" required>
-                        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" required>
-                        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" required>
-                    </div>
+                    <input id="otpCodeInput" class="otp-single-input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" minlength="6" maxlength="10" aria-label="Kode verifikasi email" required>
                     <button class="btn" id="otpSubmitBtn" type="submit">Verifikasi &amp; Masuk</button>
                 </form>
                 <div class="otp-actions">
@@ -253,7 +247,7 @@
             const messageEl = document.getElementById('message');
             const authTabs = document.getElementById('authTabs');
             const oauthSection = document.getElementById('oauthSection');
-            const otpBoxes = Array.from(document.querySelectorAll('#otpGroup .otp-box'));
+            const otpCodeInput = document.getElementById('otpCodeInput');
             const otpResendBtn = document.getElementById('otpResendBtn');
 
             let pendingEmail = '';
@@ -293,7 +287,7 @@
             function friendlyAuthError(err) {
                 const msg = (err && err.message) || '';
                 if (/Invalid login credentials/i.test(msg)) return 'Email atau password salah.';
-                if (/Email not confirmed/i.test(msg)) return 'Email belum diverifikasi. Masukkan kode 6 angka dari inbox Anda.';
+                if (/Email not confirmed/i.test(msg)) return 'Email belum diverifikasi. Masukkan kode verifikasi dari inbox Anda.';
                 if (/User already registered/i.test(msg)) return 'Email sudah terdaftar. Silakan masuk.';
                 if (/Token has expired or is invalid|otp_expired/i.test(msg)) return 'Kode verifikasi salah atau sudah kedaluwarsa.';
                 if (/captcha/i.test(msg)) return 'Verifikasi CAPTCHA gagal atau belum diselesaikan. Coba centang ulang.';
@@ -312,8 +306,8 @@
                     oauthSection.style.display = 'none';
                     document.getElementById('authHeading').textContent = 'Verifikasi Email';
                     document.getElementById('authSub').textContent = 'Langkah terakhir untuk mengaktifkan akun Anda';
-                    otpBoxes.forEach(b => (b.value = ''));
-                    setTimeout(() => otpBoxes[0].focus(), 100);
+                    otpCodeInput.value = '';
+                    setTimeout(() => otpCodeInput.focus(), 100);
                 } else {
                     authTabs.style.display = 'grid';
                     oauthSection.style.display = 'block';
@@ -324,7 +318,7 @@
                     document.getElementById('authHeading').textContent = key === 'login' ? 'Masuk Akun' : 'Daftar Akun';
                     document.getElementById('authSub').textContent = key === 'login'
                         ? 'Masuk menggunakan email atau akun Google Anda'
-                        : 'Daftar akun baru — kode verifikasi 6 angka akan dikirim ke email Anda';
+                        : 'Daftar akun baru — kode verifikasi akan dikirim ke email Anda';
                 }
                 messageEl.textContent = '';
                 messageEl.className = 'message';
@@ -430,22 +424,9 @@
                 });
             });
 
-            // 6-digit OTP auto-advance, backspace & paste handling
-            otpBoxes.forEach((box, idx) => {
-                box.addEventListener('input', () => {
-                    box.value = box.value.replace(/\D/g, '').slice(0, 1);
-                    if (box.value && idx < otpBoxes.length - 1) otpBoxes[idx + 1].focus();
-                });
-                box.addEventListener('keydown', (e) => {
-                    if (e.key === 'Backspace' && !box.value && idx > 0) otpBoxes[idx - 1].focus();
-                });
-                box.addEventListener('paste', (e) => {
-                    const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
-                    if (!text) return;
-                    e.preventDefault();
-                    text.split('').forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
-                    otpBoxes[Math.min(text.length, 5)].focus();
-                });
+            // Keep only digits (supports 6-10 digit OTP tokens from Supabase)
+            otpCodeInput.addEventListener('input', () => {
+                otpCodeInput.value = otpCodeInput.value.replace(/\D/g, '').slice(0, 10);
             });
 
             // Redirect if already logged in
@@ -475,7 +456,7 @@
                     if (error) {
                         if (/Email not confirmed/i.test(error.message || '')) {
                             openOtpStep(email, email.split('@')[0]);
-                            showMessage('Email belum diverifikasi. Masukkan kode 6 angka dari email Anda (atau klik Kirim ulang).', 'info');
+                            showMessage('Email belum diverifikasi. Masukkan kode dari email Anda (atau klik Kirim ulang).', 'info');
                             btn.disabled = false;
                             btn.textContent = 'Masuk';
                             return;
@@ -532,7 +513,7 @@
                     if (error) {
                         showMessage(friendlyAuthError(error), 'error');
                         btn.disabled = false;
-                        btn.textContent = 'Daftar & Kirim Kode 6 Digit';
+                        btn.textContent = 'Daftar & Kirim Kode Verifikasi';
                         return;
                     }
                     if (data.session) {
@@ -541,23 +522,25 @@
                         redirectHome(btn, 'Akun berhasil dibuat! Mengalihkan...');
                     } else {
                         openOtpStep(email, displayName);
-                        showMessage('Kode verifikasi 6 angka telah dikirim! Cek kotak masuk atau folder Spam.', 'success');
+                        showMessage('Kode verifikasi telah dikirim! Cek kotak masuk atau folder Spam.', 'success');
                         btn.disabled = false;
-                        btn.textContent = 'Daftar & Kirim Kode 6 Digit';
+                        btn.textContent = 'Daftar & Kirim Kode Verifikasi';
                     }
                 } catch (err) {
                     resetCaptcha('register');
                     showMessage(friendlyAuthError(err), 'error');
                     btn.disabled = false;
-                    btn.textContent = 'Daftar & Kirim Kode 6 Digit';
+                    btn.textContent = 'Daftar & Kirim Kode Verifikasi';
                 }
             });
 
-            // Verify 6-digit OTP code
+            // Verify OTP code (6-10 digits)
             document.getElementById('otpForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const code = otpBoxes.map(b => b.value).join('');
-                if (code.length !== 6) return showMessage('Masukkan lengkap 6 angka kode verifikasi.', 'error');
+                const code = otpCodeInput.value.replace(/\D/g, '').trim();
+                if (code.length < 6 || code.length > 10) {
+                    return showMessage('Masukkan kode verifikasi yang valid (6–10 angka).', 'error');
+                }
                 const btn = document.getElementById('otpSubmitBtn');
                 btn.disabled = true;
                 btn.textContent = 'Memverifikasi...';
