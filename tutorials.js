@@ -168,10 +168,15 @@ function selectPlaylist(key) {
     playerCard.classList.add('content-swap');
   }
 
-  // Update Player Embed to Playlist
+  // Update Player Embed to first embeddable video (avoids disabled playlist embeds)
+  const episodes = getEpisodesForTopic(key, data);
   const player = document.getElementById('ytPlayer');
   if (player) {
-    player.src = data.playlistEmbed;
+    if (episodes.length > 0 && episodes[0].videoId) {
+      player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(episodes[0].videoId)}?rel=0`;
+    } else {
+      player.src = data.playlistEmbed;
+    }
   }
 
   // Update Info & Link

@@ -1,8 +1,9 @@
-/* Responsiveness shared by every page */
+/* Responsiveness & Auto-Scale (Android, iOS Safari, Tablet, Desktop) */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+  width: 100%;
 }
 
 *,
@@ -12,8 +13,12 @@ html {
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 img,
@@ -21,6 +26,38 @@ iframe,
 video,
 canvas,
 svg {
+  max-width: 100%;
+}
+
+/* Prevent CSS Grid / Flex blowout on narrow Android & iOS screens */
+.container,
+main.container,
+.banner-inner,
+.content-layout,
+.content-layout > *,
+.main-player-card,
+.playlist-sidebar-card,
+.playlist-nav-box,
+.playlist-nav-bar,
+.playlist-action-bar,
+.current-playlist-info,
+.module-syllabus,
+.syllabus-list,
+.syllabus-item,
+.code-preview,
+.profile-section,
+.profile-hero-card,
+.profile-hero-body,
+.profile-identity,
+.panel-card,
+.card,
+.settings-grid,
+.settings-grid > *,
+.book-detail-grid > *,
+.learning-grid > *,
+.cards-grid > *,
+.table-wrap {
+  min-width: 0;
   max-width: 100%;
 }
 
@@ -38,17 +75,45 @@ svg {
 
 .container,
 main.container {
-  width: calc(100% - 32px);
-  max-width: var(--container-max, 1100px);
+  width: 100%;
+  max-width: var(--container-max, 1120px);
   margin-left: auto;
   margin-right: auto;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 
-.banner-inner,
-.content-layout,
-.profile-section,
-.card {
-  min-width: 0;
+/* Smooth touch scrolling for wide strips & code blocks */
+.playlist-nav-bar,
+.code-preview,
+.table-wrap,
+.admin-tabs,
+.profile-tabs {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.code-preview pre,
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.current-playlist-info h2,
+.current-playlist-info p,
+.banner-title,
+.section-title,
+.profile-display-name,
+.book-title {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+@media (max-width: 900px) {
+  .content-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -57,7 +122,7 @@ main.container {
   }
 
   .brand {
-    max-width: 100%;
+    max-width: calc(100% - 54px);
   }
 
   .nav-links {
@@ -66,7 +131,9 @@ main.container {
 
   .container,
   main.container {
-    width: calc(100% - 24px);
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   .banner-inner {
@@ -84,6 +151,15 @@ main.container {
 
   .playlist-nav-bar {
     flex-wrap: nowrap;
+    scroll-snap-type: x proximity;
+    padding-bottom: 6px;
+  }
+
+  .playlist-nav-btn {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+    padding: 9px 13px !important;
+    font-size: 13px !important;
   }
 
   .content-layout,
@@ -91,8 +167,17 @@ main.container {
   .profile-section,
   .learning-grid,
   .cards-grid,
-  .stats {
-    grid-template-columns: 1fr;
+  .stats,
+  .syllabus-list,
+  .folders-grid,
+  .videos-grid,
+  .community-dynamic-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .books-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
   }
 
   .episode-item {
@@ -100,40 +185,62 @@ main.container {
   }
 
   .playlist-action-bar {
+    flex-direction: column;
+    align-items: stretch !important;
     gap: 12px;
   }
 
-  .open-playlist-btn {
+  .open-playlist-btn,
+  .video-bm-btn {
     width: 100%;
     justify-content: center;
   }
 
-  pre,
-  code,
-  textarea,
-  input {
+  /* Prevent iOS Safari auto-zoom when tapping form inputs */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px !important;
     max-width: 100%;
+  }
+
+  .back-to-top {
+    right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast-container {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 420px) {
   .container,
   main.container {
-    width: calc(100% - 16px);
-  }
-
-  .navbar {
     padding-left: 10px;
     padding-right: 10px;
   }
 
-  .brand span {
-    font-size: 15px;
+  .navbar {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
   }
 
-  .nav-links a,
-  .nav-item-btn {
-    font-size: 12px;
+  .brand span {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .books-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .banner-title {
@@ -141,13 +248,14 @@ main.container {
   }
 
   .banner-subtitle {
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
   .main-player-card,
   .playlist-sidebar-card,
   .card,
-  .profile-section {
-    padding: 16px;
+  .profile-section,
+  .panel-card {
+    padding: 14px !important;
   }
 }

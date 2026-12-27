@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Panel Admin &amp; Database - Perpustakaan Skaweb</title>
     <link rel="icon" href="book.svg" type="image/svg+xml">
     <link rel="stylesheet" href="responsive.css">
@@ -187,6 +187,7 @@
                 <button type="button" class="admin-tab-btn" data-tab="categories">Folder Kategori <span class="tab-count" id="cntCats">0</span></button>
                 <button type="button" class="admin-tab-btn" data-tab="videos">Video YouTube <span class="tab-count" id="cntVideos">0</span></button>
                 <button type="button" class="admin-tab-btn" data-tab="communities">Komunitas <span class="tab-count" id="cntComm">0</span></button>
+                <button type="button" class="admin-tab-btn" data-tab="feedback">Feedback <span class="tab-count" id="cntFb">0</span></button>
                 <button type="button" class="admin-tab-btn" data-tab="database">Database Viewer</button>
             </div>
 
@@ -284,7 +285,27 @@
                 </div>
             </section>
 
-            <!-- TAB 5: DATABASE VIEWER -->
+            <!-- TAB 5: FEEDBACK PENGGUNA -->
+            <section class="tab-panel" id="tab-feedback">
+                <div class="panel-card">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <input type="search" id="fbSearch" class="toolbar-search" placeholder="Cari pengirim, kategori, atau isi feedback...">
+                        </div>
+                        <div class="toolbar-actions">
+                            <button type="button" class="btn-secondary-soft" id="refreshFbBtn">Muat Ulang</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>Pengirim</th><th>Kategori</th><th>Rating</th><th>Pesan</th><th>Status</th><th>Aksi</th></tr></thead>
+                            <tbody id="fbAdminBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: DATABASE VIEWER -->
             <section class="tab-panel" id="tab-database">
                 <div class="panel-card">
                     <div class="toolbar">
@@ -294,6 +315,7 @@
                                 <option value="book_categories">public.book_categories</option>
                                 <option value="videos">public.videos</option>
                                 <option value="communities">public.communities</option>
+                                <option value="feedback">public.feedback</option>
                                 <option value="profiles">public.profiles (Users)</option>
                                 <option value="bookmarks">public.bookmarks (Favorit Buku)</option>
                                 <option value="video_bookmarks">public.video_bookmarks (Favorit Video)</option>
@@ -494,7 +516,7 @@
     <script src="effects.js" defer></script>
     <script>
         const EDGE_URL = `${window.SKAWEB_SUPABASE_CONFIG.url}/functions/v1/google-drive`;
-        let db = { books: [], book_categories: [], videos: [], communities: [], profiles: [], bookmarks: [], video_bookmarks: [] };
+        let db = { books: [], book_categories: [], videos: [], communities: [], feedback: [], profiles: [], bookmarks: [], video_bookmarks: [] };
         let currentAdmin = null;
         let selectedCoverFile = null;
         let driveConfigured = false;
@@ -549,11 +571,12 @@
 
         async function loadAll() {
             try {
-                const [b, c, v, cm, p, bm, vbm] = await Promise.all([
+                const [b, c, v, cm, fb, p, bm, vbm] = await Promise.all([
                     window.sb.from('books').select('*').order('id', { ascending: false }),
                     window.sb.from('book_categories').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true }),
                     window.sb.from('videos').select('*').order('id', { ascending: false }),
                     window.sb.from('communities').select('*').order('id', { ascending: false }),
+                    window.sb.from('feedback').select('*').order('created_at', { ascending: false }),
                     window.sb.from('profiles').select('*').order('created_at', { ascending: false }),
                     window.sb.from('bookmarks').select('*').order('created_at', { ascending: false }),
                     window.sb.from('video_bookmarks').select('*').order('created_at', { ascending: false })
@@ -562,6 +585,7 @@
                 db.book_categories = c.data || [];
                 db.videos = v.data || [];
                 db.communities = cm.data || [];
+                db.feedback = fb.data || [];
                 db.profiles = p.data || [];
                 db.bookmarks = bm.data || [];
                 db.video_bookmarks = vbm.data || [];
@@ -577,12 +601,14 @@
                 document.getElementById('cntCats').textContent = db.book_categories.length;
                 document.getElementById('cntVideos').textContent = db.videos.length;
                 document.getElementById('cntComm').textContent = db.communities.length;
+                document.getElementById('cntFb').textContent = db.feedback.length;
 
                 populateCategorySelects();
                 renderBooks();
                 renderCats();
                 renderVideos();
                 renderComms();
+                renderFeedbackAdmin();
                 renderDbViewer();
             } catch (err) {
                 window.showToast(err.message || 'Gagal memuat data.', 'error');
@@ -751,6 +777,46 @@
                     const { error } = await window.sb.from('communities').delete().eq('id', c.id);
                     if (error) return window.showToast(error.message, 'error');
                     window.showToast('Komunitas dihapus.', 'success');
+                    loadAll();
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderFeedbackAdmin() {
+            const q = document.getElementById('fbSearch').value.trim().toLowerCase();
+            const list = db.feedback.filter(f => !q || `${f.sender_name} ${f.sender_email} ${f.category} ${f.message}`.toLowerCase().includes(q));
+            const tbody = document.getElementById('fbAdminBody');
+            tbody.innerHTML = '';
+            if (!list.length) return void (tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Belum ada feedback.</td></tr>');
+            list.forEach(f => {
+                const stars = '★'.repeat(f.rating || 5) + '☆'.repeat(Math.max(0, 5 - (f.rating || 5)));
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${esc(f.sender_name || 'Pengguna')}</strong><div class="tbl-mono">${esc(f.sender_email || '-')}</div></td>
+                    <td><span class="tbl-tag">${esc(f.category)}</span></td>
+                    <td style="color:#b45309;white-space:nowrap;">${stars}</td>
+                    <td style="max-width:300px;white-space:pre-wrap;word-break:break-word;">${esc(f.message)}</td>
+                    <td>
+                        <select class="toolbar-select" style="padding:5px 8px;font-size:12px;" data-status>
+                            <option value="Baru" ${f.status === 'Baru' ? 'selected' : ''}>Baru</option>
+                            <option value="Diproses" ${f.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                            <option value="Selesai" ${f.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                        </select>
+                    </td>
+                    <td><button type="button" class="btn-danger-soft" data-del>Hapus</button></td>
+                `;
+                tr.querySelector('[data-status]').addEventListener('change', async (e) => {
+                    const { error } = await window.sb.from('feedback').update({ status: e.target.value }).eq('id', f.id);
+                    if (error) return window.showToast(error.message, 'error');
+                    window.showToast(`Status feedback diubah ke ${e.target.value}.`, 'success');
+                    f.status = e.target.value;
+                });
+                tr.querySelector('[data-del]').addEventListener('click', async () => {
+                    if (!confirm('Hapus feedback ini?')) return;
+                    const { error } = await window.sb.from('feedback').delete().eq('id', f.id);
+                    if (error) return window.showToast(error.message, 'error');
+                    window.showToast('Feedback dihapus.', 'success');
                     loadAll();
                 });
                 tbody.appendChild(tr);
@@ -1032,6 +1098,8 @@
         document.getElementById('manageBooksSearch').addEventListener('input', renderBooks);
         document.getElementById('videosSearch').addEventListener('input', renderVideos);
         document.getElementById('commSearch').addEventListener('input', renderComms);
+        document.getElementById('fbSearch').addEventListener('input', renderFeedbackAdmin);
+        document.getElementById('refreshFbBtn').addEventListener('click', () => { loadAll(); window.showToast('Feedback diperbarui.', 'info'); });
         document.getElementById('dbTableSelect').addEventListener('change', renderDbViewer);
         document.getElementById('dbViewerSearch').addEventListener('input', renderDbViewer);
         document.getElementById('exportCsvBtn').addEventListener('click', () => exportTable('csv'));

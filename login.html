@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Masuk &amp; Daftar - Perpustakaan Skaweb</title>
     <link rel="icon" type="image/svg+xml" href="book.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,7 +180,10 @@
                     <label for="loginEmail">Email</label>
                     <input id="loginEmail" type="email" placeholder="contoh@email.com" autocomplete="email" required>
 
-                    <label for="loginPassword">Password</label>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                        <label for="loginPassword" style="margin:0;">Password</label>
+                        <button type="button" class="link-btn" id="forgotOpenBtn">Lupa akun / password?</button>
+                    </div>
                     <div class="pw-wrap">
                         <input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
                         <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Lihat password">
@@ -244,6 +247,45 @@
                 </div>
             </div>
 
+            <!-- PANEL LUPA AKUN / RESET PASSWORD (MINTA KODE VERIFIKASI) -->
+            <div class="auth-panel" id="panel-forgot">
+                <form id="forgotForm">
+                    <label for="forgotEmail">Email Akun Terdaftar</label>
+                    <input id="forgotEmail" type="email" placeholder="contoh@email.com" autocomplete="email" required>
+                    <div class="captcha-box" id="forgotCaptchaWrap"></div>
+                    <button class="btn" id="forgotSubmitBtn" type="submit">Kirim Kode Verifikasi</button>
+                </form>
+                <div class="otp-actions" style="justify-content:flex-start;">
+                    <button type="button" class="link-btn" id="forgotBackBtn">&larr; Kembali ke Masuk</button>
+                </div>
+            </div>
+
+            <!-- PANEL VERIFIKASI OTP LUPA AKUN & PASSWORD BARU -->
+            <div class="auth-panel" id="panel-recovery">
+                <span class="otp-email-chip" id="recoveryEmailLabel">-</span>
+                <p style="margin:6px 0 2px 0;font-size:13.5px;color:#475569;line-height:1.5;">
+                    Masukkan <strong>kode verifikasi</strong> dari email Anda lalu buat password baru.
+                </p>
+                <form id="recoveryForm">
+                    <input id="recoveryCodeInput" class="otp-single-input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" minlength="6" maxlength="10" aria-label="Kode verifikasi reset password" required>
+                    <div class="form-row-2">
+                        <div>
+                            <label for="recoveryNewPw">Password Baru</label>
+                            <input id="recoveryNewPw" type="password" placeholder="Min. 6 karakter" minlength="6" autocomplete="new-password" required>
+                        </div>
+                        <div>
+                            <label for="recoveryConfirmPw">Konfirmasi</label>
+                            <input id="recoveryConfirmPw" type="password" placeholder="Ulangi password" minlength="6" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <button class="btn" id="recoverySubmitBtn" type="submit">Verifikasi &amp; Simpan Password</button>
+                </form>
+                <div class="otp-actions">
+                    <button type="button" class="link-btn" id="recoveryBackBtn">&larr; Ganti email</button>
+                    <button type="button" class="link-btn" id="recoveryResendBtn">Kirim ulang kode</button>
+                </div>
+            </div>
+
             <div id="oauthSection">
                 <div class="divider">atau lanjutkan dengan</div>
                 <button type="button" class="google-btn" id="googleSignInBtn">
@@ -280,8 +322,12 @@
             // CAPTCHA state (Cloudflare Turnstile / hCaptcha)
             const captchaCfg = (window.SKAWEB_SUPABASE_CONFIG && window.SKAWEB_SUPABASE_CONFIG.captcha) || {};
             const captchaEnabled = Boolean(captchaCfg.siteKey && (captchaCfg.provider === 'turnstile' || captchaCfg.provider === 'hcaptcha'));
-            const captchaTokens = { login: '', register: '' };
-            const captchaWidgetIds = { login: null, register: null };
+            const captchaTokens = { login: '', register: '', forgot: '' };
+            const captchaWidgetIds = { login: null, register: null, forgot: null };
+            const recoveryCodeInput = document.getElementById('recoveryCodeInput');
+            const recoveryResendBtn = document.getElementById('recoveryResendBtn');
+            let recoveryEmail = '';
+            let recoveryResendTimer = null;
 
             function showMessage(text, type) {
                 messageEl.textContent = text;
@@ -324,13 +370,24 @@
             function switchView(key) {
                 activeTab = key;
                 document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + key));
-                if (key === 'otp') {
+                if (key === 'otp' || key === 'forgot' || key === 'recovery') {
                     authTabs.style.display = 'none';
                     oauthSection.style.display = 'none';
-                    document.getElementById('authHeading').textContent = 'Verifikasi Email';
-                    document.getElementById('authSub').textContent = 'Langkah terakhir untuk mengaktifkan akun Anda';
-                    otpCodeInput.value = '';
-                    setTimeout(() => otpCodeInput.focus(), 100);
+                    if (key === 'otp') {
+                        document.getElementById('authHeading').textContent = 'Verifikasi Email';
+                        document.getElementById('authSub').textContent = 'Langkah terakhir untuk mengaktifkan akun Anda';
+                        otpCodeInput.value = '';
+                        setTimeout(() => otpCodeInput.focus(), 100);
+                    } else if (key === 'forgot') {
+                        document.getElementById('authHeading').textContent = 'Lupa Akun';
+                        document.getElementById('authSub').textContent = 'Masukkan email Anda untuk menerima kode verifikasi pemulihan akun.';
+                        setTimeout(() => document.getElementById('forgotEmail').focus(), 100);
+                    } else {
+                        document.getElementById('authHeading').textContent = 'Reset Password';
+                        document.getElementById('authSub').textContent = 'Verifikasi kode email untuk memulihkan akun Anda.';
+                        recoveryCodeInput.value = '';
+                        setTimeout(() => recoveryCodeInput.focus(), 100);
+                    }
                 } else {
                     authTabs.style.display = 'grid';
                     oauthSection.style.display = 'block';
@@ -394,7 +451,8 @@
             function mountCaptchaWidgets() {
                 const slots = [
                     { key: 'login', el: document.getElementById('loginCaptchaWrap') },
-                    { key: 'register', el: document.getElementById('registerCaptchaWrap') }
+                    { key: 'register', el: document.getElementById('registerCaptchaWrap') },
+                    { key: 'forgot', el: document.getElementById('forgotCaptchaWrap') }
                 ];
                 slots.forEach(({ key, el }) => {
                     el.innerHTML = '';
@@ -610,6 +668,127 @@
             });
 
             document.getElementById('otpBackBtn').addEventListener('click', () => switchView('register'));
+
+            // ---- Lupa Akun / Reset Password (wajib verifikasi kode email) ----
+            function startRecoveryCooldown(seconds = 60) {
+                if (recoveryResendTimer) clearInterval(recoveryResendTimer);
+                let left = seconds;
+                recoveryResendBtn.disabled = true;
+                recoveryResendBtn.textContent = `Kirim ulang (${left}d)`;
+                recoveryResendTimer = setInterval(() => {
+                    left -= 1;
+                    if (left <= 0) {
+                        clearInterval(recoveryResendTimer);
+                        recoveryResendTimer = null;
+                        recoveryResendBtn.disabled = false;
+                        recoveryResendBtn.textContent = 'Kirim ulang kode';
+                    } else {
+                        recoveryResendBtn.textContent = `Kirim ulang (${left}d)`;
+                    }
+                }, 1000);
+            }
+
+            recoveryCodeInput.addEventListener('input', () => {
+                recoveryCodeInput.value = recoveryCodeInput.value.replace(/\D/g, '').slice(0, 10);
+            });
+
+            document.getElementById('forgotOpenBtn').addEventListener('click', () => {
+                const existingEmail = document.getElementById('loginEmail').value.trim();
+                if (existingEmail) document.getElementById('forgotEmail').value = existingEmail;
+                switchView('forgot');
+            });
+            document.getElementById('forgotBackBtn').addEventListener('click', () => switchView('login'));
+            document.getElementById('recoveryBackBtn').addEventListener('click', () => switchView('forgot'));
+
+            document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!window.sb) return showMessage('Supabase belum terhubung.', 'error');
+                if (captchaEnabled && !captchaTokens.forgot) {
+                    return showMessage('Selesaikan verifikasi CAPTCHA terlebih dahulu.', 'error');
+                }
+                const email = document.getElementById('forgotEmail').value.trim();
+                const btn = document.getElementById('forgotSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Mengirim kode...';
+                try {
+                    const redirectTo = new URL('login.html', window.location.href).href;
+                    const opts = { redirectTo };
+                    if (captchaTokens.forgot) opts.captchaToken = captchaTokens.forgot;
+                    const { error } = await window.sb.auth.resetPasswordForEmail(email, opts);
+                    resetCaptcha('forgot');
+                    if (error) {
+                        showMessage(friendlyAuthError(error), 'error');
+                        return;
+                    }
+                    recoveryEmail = email;
+                    document.getElementById('recoveryEmailLabel').textContent = email;
+                    switchView('recovery');
+                    startRecoveryCooldown(60);
+                    showMessage('Kode pemulihan telah dikirim ke email Anda! Cek Inbox / Spam.', 'success');
+                } catch (err) {
+                    resetCaptcha('forgot');
+                    showMessage(friendlyAuthError(err), 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Kirim Kode Verifikasi';
+                }
+            });
+
+            document.getElementById('recoveryForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const code = recoveryCodeInput.value.replace(/\D/g, '').trim();
+                const newPassword = document.getElementById('recoveryNewPw').value;
+                const confirmPassword = document.getElementById('recoveryConfirmPw').value;
+                if (code.length < 6 || code.length > 10) {
+                    return showMessage('Masukkan kode verifikasi yang valid (6–10 angka).', 'error');
+                }
+                if (newPassword !== confirmPassword) {
+                    return showMessage('Konfirmasi password baru tidak cocok.', 'error');
+                }
+                const btn = document.getElementById('recoverySubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Memverifikasi...';
+                try {
+                    const { error: verifyErr } = await window.sb.auth.verifyOtp({
+                        email: recoveryEmail,
+                        token: code,
+                        type: 'recovery'
+                    });
+                    if (verifyErr) {
+                        showMessage(friendlyAuthError(verifyErr), 'error');
+                        btn.disabled = false;
+                        btn.textContent = 'Verifikasi & Simpan Password';
+                        return;
+                    }
+                    const { error: updErr } = await window.sb.auth.updateUser({ password: newPassword });
+                    if (updErr) {
+                        showMessage(friendlyAuthError(updErr), 'error');
+                        btn.disabled = false;
+                        btn.textContent = 'Verifikasi & Simpan Password';
+                        return;
+                    }
+                    redirectHome(btn, 'Password berhasil direset! Mengalihkan ke beranda...');
+                } catch (err) {
+                    showMessage(friendlyAuthError(err), 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Verifikasi & Simpan Password';
+                }
+            });
+
+            recoveryResendBtn.addEventListener('click', async () => {
+                if (!recoveryEmail) return;
+                recoveryResendBtn.disabled = true;
+                const { error } = await window.sb.auth.resetPasswordForEmail(recoveryEmail, {
+                    redirectTo: new URL('login.html', window.location.href).href
+                });
+                if (error) {
+                    showMessage(friendlyAuthError(error), 'error');
+                    recoveryResendBtn.disabled = false;
+                    return;
+                }
+                showMessage('Kode pemulihan baru telah dikirim.', 'success');
+                startRecoveryCooldown(60);
+            });
 
             // Sign in with Google OAuth
             document.getElementById('googleSignInBtn').addEventListener('click', async () => {

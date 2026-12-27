@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Profil &amp; Pengaturan - Perpustakaan Skaweb</title>
     <link rel="icon" href="book.svg" type="image/svg+xml">
     <link rel="stylesheet" href="responsive.css">
@@ -480,6 +480,7 @@
                 </div>
             </div>
             <a href="more.html">More</a>
+            <a href="feedback.html">Feedback</a>
             <a href="about.html">About</a>
             <a href="profile.html" class="active">Profil</a>
             <a href="login.html" class="nav-btn-logout">Keluar</a>
@@ -731,12 +732,51 @@
                             </div>
                         </form>
                     </div>
+
+                    <!-- Danger Zone: Hapus Akun (Wajib Verifikasi Kode Email) -->
+                    <div class="panel-card" style="border-color:#fecaca;">
+                        <h2 class="panel-title" style="color:#b91c1c;">Zona Berbahaya &mdash; Hapus Akun</h2>
+                        <p class="panel-desc">Menghapus akun akan menghapus profil, foto, dan seluruh bookmark secara permanen. Demi keamanan, Anda wajib verifikasi kode OTP dari email terlebih dahulu.</p>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button type="button" class="btn-danger-soft" id="openDeleteAccountBtn" style="padding:10px 16px;font-size:13.5px;">Hapus Akun Saya</button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
         </section>
 
     </main>
+
+    <!-- MODAL HAPUS AKUN (WAJIB VERIFIKASI KODE EMAIL) -->
+    <div class="modal-overlay" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-card" style="max-width:460px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="deleteModalTitle" style="color:#b91c1c;">Verifikasi Hapus Akun</h3>
+                <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="Tutup">&times;</button>
+            </div>
+            <p style="margin:0 0 12px 0;font-size:13.5px;color:var(--muted);line-height:1.5;">
+                Kode verifikasi telah dikirim ke <strong id="deleteEmailLabel">-</strong>. Masukkan kode tersebut dan ketik <strong>HAPUS</strong> untuk menghapus akun secara permanen.
+            </p>
+            <form id="deleteAccountForm">
+                <div class="form-field">
+                    <label for="deleteOtpInput">Kode Verifikasi Email (6–10 angka)</label>
+                    <input id="deleteOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Masukkan kode dari email" minlength="6" maxlength="10" required>
+                </div>
+                <div class="form-field">
+                    <label for="deleteConfirmWord">Ketik <code>HAPUS</code> untuk konfirmasi</label>
+                    <input id="deleteConfirmWord" type="text" placeholder="HAPUS" autocomplete="off" required>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn-secondary-soft" id="resendDeleteOtpBtn" style="font-size:12.5px;padding:8px 12px;">Kirim ulang kode</button>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn-secondary-soft" id="cancelDeleteModalBtn">Batal</button>
+                        <button type="submit" class="btn-danger-soft" id="confirmDeleteAccountBtn" style="background:#dc2626;color:#fff;padding:9px 14px;font-size:13px;">Hapus Permanen</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <footer>
         <div class="footer-inner">
@@ -1162,6 +1202,131 @@
             renderUser(e.detail);
             loadBookmarks();
             loadMyBooks();
+        });
+
+        // ---- Hapus Akun (wajib verifikasi OTP email + konfirmasi "HAPUS") ----
+        const deleteModal = document.getElementById('deleteAccountModal');
+        const deleteOtpInput = document.getElementById('deleteOtpInput');
+        const deleteConfirmWord = document.getElementById('deleteConfirmWord');
+        const resendDeleteOtpBtn = document.getElementById('resendDeleteOtpBtn');
+        let deleteCooldownTimer = null;
+
+        function startDeleteCooldown(seconds = 60) {
+            if (deleteCooldownTimer) clearInterval(deleteCooldownTimer);
+            let left = seconds;
+            resendDeleteOtpBtn.disabled = true;
+            resendDeleteOtpBtn.textContent = `Kirim ulang (${left}d)`;
+            deleteCooldownTimer = setInterval(() => {
+                left -= 1;
+                if (left <= 0) {
+                    clearInterval(deleteCooldownTimer);
+                    deleteCooldownTimer = null;
+                    resendDeleteOtpBtn.disabled = false;
+                    resendDeleteOtpBtn.textContent = 'Kirim ulang kode';
+                } else {
+                    resendDeleteOtpBtn.textContent = `Kirim ulang (${left}d)`;
+                }
+            }, 1000);
+        }
+
+        async function sendDeleteOtp() {
+            if (!currentUser || !currentUser.email) return false;
+            const { error } = await window.sb.auth.signInWithOtp({
+                email: currentUser.email,
+                options: { shouldCreateUser: false }
+            });
+            if (error) {
+                window.showToast(error.message || 'Gagal mengirim kode verifikasi.', 'error', 4200);
+                return false;
+            }
+            window.showToast('Kode verifikasi hapus akun dikirim ke email Anda!', 'info', 4200);
+            startDeleteCooldown(60);
+            return true;
+        }
+
+        deleteOtpInput.addEventListener('input', () => {
+            deleteOtpInput.value = deleteOtpInput.value.replace(/\D/g, '').slice(0, 10);
+        });
+
+        document.getElementById('openDeleteAccountBtn').addEventListener('click', async () => {
+            if (!currentUser) return;
+            const warn = currentUser.isAdmin
+                ? 'PERINGATAN: Ini adalah akun ADMIN! Lanjutkan mengirim kode verifikasi hapus akun?'
+                : 'Kirim kode verifikasi ke email Anda untuk menghapus akun secara permanen?';
+            if (!confirm(warn)) return;
+            document.getElementById('deleteEmailLabel').textContent = currentUser.email;
+            const btn = document.getElementById('openDeleteAccountBtn');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim kode...';
+            const ok = await sendDeleteOtp();
+            btn.disabled = false;
+            btn.textContent = 'Hapus Akun Saya';
+            if (ok) {
+                document.getElementById('deleteAccountForm').reset();
+                deleteModal.classList.add('open');
+                deleteOtpInput.focus();
+            }
+        });
+
+        resendDeleteOtpBtn.addEventListener('click', sendDeleteOtp);
+        document.getElementById('closeDeleteModalBtn').addEventListener('click', () => deleteModal.classList.remove('open'));
+        document.getElementById('cancelDeleteModalBtn').addEventListener('click', () => deleteModal.classList.remove('open'));
+        deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) deleteModal.classList.remove('open'); });
+
+        document.getElementById('deleteAccountForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = deleteOtpInput.value.replace(/\D/g, '').trim();
+            const word = deleteConfirmWord.value.trim().toUpperCase();
+            if (code.length < 6 || code.length > 10) {
+                return window.showToast('Masukkan kode verifikasi yang valid (6–10 angka).', 'error');
+            }
+            if (word !== 'HAPUS') {
+                return window.showToast('Ketik kata "HAPUS" untuk mengonfirmasi.', 'error');
+            }
+
+            const btn = document.getElementById('confirmDeleteAccountBtn');
+            btn.disabled = true;
+            btn.textContent = 'Memverifikasi...';
+            try {
+                // 1. Verify OTP to obtain a fresh verified session JWT
+                const { data: verifyData, error: verifyErr } = await window.sb.auth.verifyOtp({
+                    email: currentUser.email,
+                    token: code,
+                    type: 'email'
+                });
+                if (verifyErr || !verifyData?.session?.access_token) {
+                    window.showToast((verifyErr && verifyErr.message) || 'Kode verifikasi salah atau kedaluwarsa.', 'error');
+                    return;
+                }
+
+                // 2. Call strict Edge Function to delete user & avatar
+                const edgeUrl = `${window.SKAWEB_SUPABASE_CONFIG.url}/functions/v1/delete-account`;
+                const res = await fetch(edgeUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${verifyData.session.access_token}`
+                    },
+                    body: JSON.stringify({ confirmation: 'HAPUS' })
+                });
+                const result = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    window.showToast(result.error || 'Gagal menghapus akun.', 'error');
+                    return;
+                }
+
+                try {
+                    await window.sb.auth.signOut();
+                    sessionStorage.clear();
+                } catch (e2) {}
+                alert('Akun Anda berhasil dihapus secara permanen.');
+                window.location.href = 'login.html';
+            } catch (err) {
+                window.showToast(err.message || 'Terjadi kesalahan saat menghapus akun.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Hapus Permanen';
+            }
         });
     </script>
 </body>
