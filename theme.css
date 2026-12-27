@@ -834,6 +834,27 @@ footer, .footer { background-color: #ffffff !important; background-image: none !
   color: #334155;
   white-space: pre-line;
 }
+.folder-roadmap-body.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.roadmap-toggle-btn {
+  margin-top: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #103288;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.roadmap-toggle-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .folder-roadmap-edit {
   font-size: 12px;
   font-weight: 600;
@@ -852,6 +873,7 @@ html[data-theme="dark"] .folder-roadmap-card {
 }
 html[data-theme="dark"] .folder-roadmap-title { color: #93c5fd; }
 html[data-theme="dark"] .folder-roadmap-body { color: #cbd5e1; }
+html[data-theme="dark"] .roadmap-toggle-btn { color: #93c5fd; }
 html[data-theme="dark"] .folder-roadmap-edit { background-color: #0f172a; border-color: #334155; color: #93c5fd; }
 
 /* PDF Preview Modal */

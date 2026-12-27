@@ -113,6 +113,11 @@
         .cat-count-btn { border: 1px solid #dbeafe; background: #eff6ff; color: #1d4ed8; font-family: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
         .cat-count-btn:hover { background: #103288; color: #fff; border-color: #103288; }
         html[data-theme="dark"] .cat-count-btn { background: rgba(37, 99, 235, 0.2); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
+        .desc-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; max-width: 300px; }
+        .desc-clamp.expanded { display: block; overflow: visible; }
+        .desc-toggle-btn { margin-top: 3px; padding: 0; border: 0; background: transparent; color: #103288; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .desc-toggle-btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+        html[data-theme="dark"] .desc-toggle-btn { color: #93c5fd; }
         footer { padding: 24px; text-align: center; color: #64748b; font-size: 14px; }
     </style>
 </head>
@@ -787,15 +792,32 @@
             if (!list.length) return void (tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Belum ada folder kategori.</td></tr>');
             list.forEach(c => {
                 const count = counts.get(Number(c.id)) || 0;
+                const descText = String(c.description || '').trim();
+                const hasLongDesc = descText.length > 90 || descText.split('\n').length > 2;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="tbl-mono">${Number(c.sort_order) || 0}</td>
                     <td><strong>${esc(c.name)}</strong><div class="tbl-mono">${esc(c.slug)} &bull; #${c.id}</div></td>
                     <td><button type="button" class="cat-count-btn" data-filter-books title="Lihat & atur buku di folder ini">${count} buku</button></td>
-                    <td style="font-size:12.5px;color:var(--muted);">${esc(c.description || '-')}${c.roadmap_note ? ' <span class="tbl-tag" style="margin-left:4px;font-size:10.5px;">Roadmap</span>' : ''}</td>
+                    <td style="font-size:12.5px;color:var(--muted);">
+                        <div class="${hasLongDesc ? 'desc-clamp' : ''}" data-desc-text style="white-space:pre-line;max-width:300px;">${esc(descText || '-')}</div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
+                            ${hasLongDesc ? '<button type="button" class="desc-toggle-btn" style="margin-top:0;" data-desc-toggle aria-expanded="false">...more</button>' : ''}
+                            ${c.roadmap_note ? '<span class="tbl-tag" style="font-size:10.5px;">Roadmap</span>' : ''}
+                        </div>
+                    </td>
                     <td class="tbl-mono">${esc(c.drive_folder_id || '-')}</td>
                     <td><div class="row-actions"><button type="button" class="btn-edit-soft" data-edit>Edit</button><button type="button" class="btn-danger-soft" data-del>Hapus</button></div></td>
                 `;
+                const descToggle = tr.querySelector('[data-desc-toggle]');
+                if (descToggle) {
+                    const descEl = tr.querySelector('[data-desc-text]');
+                    descToggle.addEventListener('click', () => {
+                        const expanded = descEl.classList.toggle('expanded');
+                        descToggle.textContent = expanded ? '...less' : '...more';
+                        descToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                    });
+                }
                 tr.querySelector('[data-filter-books]').addEventListener('click', () => {
                     document.getElementById('manageBooksCatFilter').value = String(c.id);
                     renderBooks();
