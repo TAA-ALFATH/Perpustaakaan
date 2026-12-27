@@ -313,18 +313,9 @@
     update();
   }
 
-  /* 2. Crisp Wave Divider in Batik Hero Banner (no blurred glow blobs) */
+  /* 2. Hero enhancement placeholder (clean flat edge without SVG seam) */
   function initHeroEnhancements() {
-    const hero = document.querySelector('.batik-hero-banner');
-    if (!hero) return;
-
-    if (!hero.querySelector('.hero-wave')) {
-      const wave = document.createElement('div');
-      wave.className = 'hero-wave';
-      wave.innerHTML =
-        '<svg viewBox="0 0 1440 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,24 C320,56 1120,-8 1440,28 L1440,48 L0,48 Z" fill="#f4f6f9"/></svg>';
-      hero.appendChild(wave);
-    }
+    // Intentionally kept clean: flat batik hero border prevents subpixel gaps
   }
 
   /* 3. Navbar: Mobile Hamburger, User Pill & Logout Cleanup */

@@ -103,6 +103,16 @@
 
         .yt-preview-box { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; aspect-ratio: 16 / 9; max-height: 180px; margin: 6px auto 12px auto; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 13px; }
         .yt-preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .inline-add-link { border: 0; background: transparent; color: #103288; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+        .inline-add-link:hover { color: #0b2466; }
+        html[data-theme="dark"] .inline-add-link { color: #93c5fd; }
+        .inline-cat-select { max-width: 190px; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--text-main); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+        .inline-cat-select:focus { outline: 2px solid #93c5fd; border-color: #103288; }
+        html[data-theme="dark"] .inline-cat-select { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+        .cat-count-btn { border: 1px solid #dbeafe; background: #eff6ff; color: #1d4ed8; font-family: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+        .cat-count-btn:hover { background: #103288; color: #fff; border-color: #103288; }
+        html[data-theme="dark"] .cat-count-btn { background: rgba(37, 99, 235, 0.2); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
         footer { padding: 24px; text-align: center; color: #64748b; font-size: 14px; }
     </style>
 </head>
@@ -147,6 +157,7 @@
             </p>
             <div class="hero-cta-row" id="heroAdminActions" style="display:none;margin-bottom:0;">
                 <button type="button" class="hero-btn-primary" id="heroUploadDriveBtn">Upload PDF ke Drive</button>
+                <button type="button" class="hero-btn-secondary" id="heroAddCatBtn">+ Tambah Kategori</button>
                 <button type="button" class="hero-btn-secondary" id="heroAddVideoBtn">+ Tambah Video YouTube</button>
                 <a class="hero-btn-secondary" href="https://supabase.com/dashboard/project/gkamtftpzqmctgazotyd/editor" target="_blank" rel="noopener noreferrer">Supabase Studio &nearr;</a>
             </div>
@@ -208,16 +219,20 @@
                     <div class="toolbar">
                         <div class="toolbar-left">
                             <input type="search" id="manageBooksSearch" class="toolbar-search" placeholder="Cari judul, penulis, kategori...">
+                            <select id="manageBooksCatFilter" class="toolbar-select" aria-label="Filter folder kategori">
+                                <option value="all">Semua Kategori</option>
+                            </select>
                         </div>
                         <div class="toolbar-actions">
                             <button type="button" class="btn-secondary-soft" id="refreshAllBtn">Muat Ulang</button>
+                            <button type="button" class="btn-secondary-soft" id="quickAddCatBtn">+ Kategori Baru</button>
                             <button type="button" class="btn-add-book" id="openBookModalBtn">+ Tambah Buku (Link)</button>
                         </div>
                     </div>
 
                     <div class="table-wrap">
                         <table class="data-table">
-                            <thead><tr><th>Cover</th><th>Judul &amp; Penulis</th><th>Folder / Kategori</th><th>Sumber</th><th>Aksi</th></tr></thead>
+                            <thead><tr><th>Cover</th><th>Judul &amp; Penulis</th><th>Folder / Kategori (Ubah Cepat)</th><th>Sumber</th><th>Aksi</th></tr></thead>
                             <tbody id="manageBooksBody"></tbody>
                         </table>
                     </div>
@@ -230,7 +245,7 @@
                 <div class="panel-card">
                     <div class="toolbar">
                         <div class="toolbar-left">
-                            <strong style="font-size:16px;">Folder Kategori Buku</strong>
+                            <input type="search" id="catsSearch" class="toolbar-search" placeholder="Cari nama folder atau deskripsi...">
                         </div>
                         <div class="toolbar-actions">
                             <button type="button" class="btn-add-book" id="openCatModalBtn">+ Tambah Folder Kategori</button>
@@ -238,7 +253,7 @@
                     </div>
                     <div class="table-wrap">
                         <table class="data-table">
-                            <thead><tr><th>ID</th><th>Nama Folder</th><th>Slug</th><th>Deskripsi</th><th>Drive Folder ID</th><th>Aksi</th></tr></thead>
+                            <thead><tr><th>Urutan</th><th>Nama Folder</th><th>Jumlah Buku</th><th>Deskripsi</th><th>Drive Folder ID</th><th>Aksi</th></tr></thead>
                             <tbody id="catsBody"></tbody>
                         </table>
                     </div>
@@ -353,7 +368,13 @@
                     <div class="form-field"><label>Penulis *</label><input id="bookAuthorInput" type="text" required></div>
                 </div>
                 <div class="form-grid-2">
-                    <div class="form-field"><label>Folder / Kategori *</label><select id="bookCatSelect"></select></div>
+                    <div class="form-field">
+                        <div class="field-label-row">
+                            <label for="bookCatSelect">Folder / Kategori *</label>
+                            <button type="button" class="inline-add-link" id="inlineAddCatFromBook">+ Kategori baru</button>
+                        </div>
+                        <select id="bookCatSelect"></select>
+                    </div>
                     <div class="form-field"><label>ISBN</label><input id="bookIsbnInput" type="text" placeholder="978-..."></div>
                 </div>
                 <div class="form-field"><label>Link PDF / Google Drive / Web</label><input id="bookUrlInput" type="text" placeholder="https://drive.google.com/file/d/.../preview"></div>
@@ -390,7 +411,13 @@
                     <div class="form-field"><label>Penulis *</label><input id="driveBookAuthor" type="text" value="Koleksi Perpustakaan" required></div>
                 </div>
                 <div class="form-grid-2">
-                    <div class="form-field"><label>Folder Kategori *</label><select id="driveCatSelect"></select></div>
+                    <div class="form-field">
+                        <div class="field-label-row">
+                            <label for="driveCatSelect">Folder Kategori *</label>
+                            <button type="button" class="inline-add-link" id="inlineAddCatFromDrive">+ Kategori baru</button>
+                        </div>
+                        <select id="driveCatSelect"></select>
+                    </div>
                     <div class="form-field"><label>ISBN</label><input id="driveBookIsbn" type="text" placeholder="-"></div>
                 </div>
                 <div class="form-field"><label>Deskripsi Singkat</label><textarea id="driveBookDesc"></textarea></div>
@@ -403,7 +430,7 @@
     </div>
 
     <!-- MODAL KATEGORI -->
-    <div class="modal-overlay" id="catModal" role="dialog" aria-modal="true">
+    <div class="modal-overlay" id="catModal" role="dialog" aria-modal="true" style="z-index:1200;">
         <div class="modal-card" style="max-width:460px;">
             <div class="modal-header">
                 <h3 class="modal-title" id="catModalTitle">Tambah Folder Kategori</h3>
@@ -412,11 +439,13 @@
             <form id="catForm">
                 <input type="hidden" id="editCatId">
                 <div class="form-field"><label>Nama Folder Kategori *</label><input id="catNameInput" type="text" placeholder="Contoh: Jaringan Komputer" required></div>
+                <div class="form-field"><label>Urutan Tampil (semakin kecil semakin di depan)</label><input id="catSortInput" type="number" min="0" step="1" value="0" placeholder="0"></div>
                 <div class="form-field"><label>Deskripsi</label><textarea id="catDescInput" placeholder="Deskripsi singkat folder..."></textarea></div>
+                <div class="form-field"><label>Catatan Roadmap Belajar</label><textarea id="catRoadmapInput" placeholder="Contoh:&#10;1. Mulai dari modul pengenalan&#10;2. Lanjut latihan dasar&#10;3. Baca panduan proyek akhir" style="min-height:110px;"></textarea></div>
                 <div class="form-field"><label>Google Drive Folder ID (opsional)</label><input id="catDriveIdInput" type="text" placeholder="Otomatis terisi saat sinkron Drive"></div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary-soft" data-close="catModal">Batal</button>
-                    <button type="submit" class="btn-add-book">Simpan Folder</button>
+                    <button type="submit" class="btn-add-book" id="saveCatBtn">Simpan Folder</button>
                 </div>
             </form>
         </div>
@@ -520,6 +549,7 @@
         let currentAdmin = null;
         let selectedCoverFile = null;
         let driveConfigured = false;
+        let pendingCatTargetSelectId = null;
 
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -534,9 +564,14 @@
             return m ? m[1] : '';
         }
         function openModal(id) { document.getElementById(id).classList.add('open'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            if (id === 'catModal') pendingCatTargetSelectId = null;
+        }
         document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
-        document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); }));
+        document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => {
+            if (e.target === ov) closeModal(ov.id);
+        }));
 
         async function getAccessToken() {
             const { data } = await window.sb.auth.getSession();
@@ -615,37 +650,106 @@
             }
         }
 
+        function getCategoryBookCounts() {
+            const counts = new Map();
+            db.books.forEach(b => {
+                const cid = Number(b.category_id);
+                if (cid) counts.set(cid, (counts.get(cid) || 0) + 1);
+            });
+            return counts;
+        }
+
         function populateCategorySelects() {
+            const counts = getCategoryBookCounts();
+            const uncatCount = db.books.filter(b => !Number(b.category_id)).length;
             const opts = db.book_categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-            document.getElementById('bookCatSelect').innerHTML = opts;
-            document.getElementById('driveCatSelect').innerHTML = opts;
+            const bookSel = document.getElementById('bookCatSelect');
+            const driveSel = document.getElementById('driveCatSelect');
+            const filterSel = document.getElementById('manageBooksCatFilter');
+
+            const prevBook = bookSel.value;
+            const prevDrive = driveSel.value;
+            const prevFilter = filterSel.value || 'all';
+
+            bookSel.innerHTML = `<option value="">-- Tanpa Kategori --</option>${opts}`;
+            driveSel.innerHTML = `<option value="">-- Tanpa Kategori --</option>${opts}`;
+            if (prevBook) bookSel.value = prevBook;
+            if (prevDrive) driveSel.value = prevDrive;
+
+            filterSel.innerHTML =
+                `<option value="all">Semua Kategori (${db.books.length})</option>` +
+                `<option value="none">Tanpa Kategori (${uncatCount})</option>` +
+                db.book_categories.map(c => `<option value="${c.id}">${esc(c.name)} (${counts.get(Number(c.id)) || 0})</option>`).join('');
+            filterSel.value = Array.from(filterSel.options).some(o => o.value === prevFilter) ? prevFilter : 'all';
+        }
+
+        function switchAdminTab(key) {
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + key));
+        }
+
+        function openAddCategoryModal(targetSelectId = null) {
+            pendingCatTargetSelectId = targetSelectId;
+            document.getElementById('catForm').reset();
+            document.getElementById('editCatId').value = '';
+            document.getElementById('catSortInput').value = db.book_categories.length;
+            document.getElementById('catModalTitle').textContent = 'Tambah Folder Kategori';
+            openModal('catModal');
+            setTimeout(() => document.getElementById('catNameInput').focus(), 40);
         }
 
         function renderBooks() {
-            const catMap = new Map(db.book_categories.map(c => [Number(c.id), c.name]));
             const q = document.getElementById('manageBooksSearch').value.trim().toLowerCase();
-            const list = db.books.filter(b => !q || `${b.title} ${b.author} ${b.tag}`.toLowerCase().includes(q));
+            const catFilter = document.getElementById('manageBooksCatFilter').value || 'all';
+            const list = db.books.filter(b => {
+                if (catFilter === 'none' && Number(b.category_id)) return false;
+                if (catFilter !== 'all' && catFilter !== 'none' && Number(b.category_id) !== Number(catFilter)) return false;
+                return !q || `${b.title} ${b.author} ${b.tag}`.toLowerCase().includes(q);
+            });
             const tbody = document.getElementById('manageBooksBody');
             tbody.innerHTML = '';
             document.getElementById('manageBooksMeta').textContent = `Menampilkan ${list.length} dari ${db.books.length} buku`;
-            if (!list.length) return void (tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Belum ada buku.</td></tr>');
+            if (!list.length) return void (tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Belum ada buku pada filter ini.</td></tr>');
+            const catOptsHtml = `<option value="">Tanpa Kategori</option>` + db.book_categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
             list.forEach(b => {
-                const catName = catMap.get(Number(b.category_id)) || b.tag || 'Umum';
                 const src = b.drive_file_id ? '<span class="tbl-tag" style="background:#ecfdf5;color:#047857;border-color:#6ee7b7;">Google Drive</span>' : '<span class="tbl-tag">Link / Lokal</span>';
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><img class="tbl-cover" src="${esc(b.cover || 'book.svg')}" onerror="this.src='book.svg';"></td>
                     <td><strong>${esc(b.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(b.author)}</div></td>
-                    <td><span class="tbl-tag">${esc(catName)}</span></td>
+                    <td><select class="inline-cat-select" data-cat-move aria-label="Pindah kategori ${esc(b.title)}">${catOptsHtml}</select></td>
                     <td>${src}</td>
                     <td><div class="row-actions"><button type="button" class="btn-edit-soft" data-edit>Edit</button><button type="button" class="btn-danger-soft" data-del>Hapus</button></div></td>
                 `;
+                const moveSel = tr.querySelector('[data-cat-move]');
+                moveSel.value = b.category_id ? String(b.category_id) : '';
+                moveSel.addEventListener('change', async () => {
+                    const prevVal = b.category_id ? String(b.category_id) : '';
+                    const newCatId = moveSel.value ? Number(moveSel.value) : null;
+                    const newCatObj = db.book_categories.find(c => Number(c.id) === newCatId);
+                    moveSel.disabled = true;
+                    const { error } = await window.sb.from('books').update({
+                        category_id: newCatId,
+                        tag: newCatObj ? newCatObj.name : 'Umum'
+                    }).eq('id', b.id);
+                    moveSel.disabled = false;
+                    if (error) {
+                        moveSel.value = prevVal;
+                        return window.showToast(error.message, 'error');
+                    }
+                    b.category_id = newCatId;
+                    b.tag = newCatObj ? newCatObj.name : 'Umum';
+                    populateCategorySelects();
+                    renderCats();
+                    if (catFilter !== 'all') renderBooks();
+                    window.showToast(`"${b.title}" dipindahkan ke ${newCatObj ? newCatObj.name : 'Tanpa Kategori'}.`, 'success');
+                });
                 tr.querySelector('[data-edit]').addEventListener('click', () => {
                     document.getElementById('editBookId').value = b.id;
                     document.getElementById('bookModalTitle').textContent = `Edit Buku #${b.id}`;
                     document.getElementById('bookTitleInput').value = b.title || '';
                     document.getElementById('bookAuthorInput').value = b.author || '';
-                    document.getElementById('bookCatSelect').value = b.category_id || '';
+                    document.getElementById('bookCatSelect').value = b.category_id ? String(b.category_id) : '';
                     document.getElementById('bookIsbnInput').value = b.isbn || '';
                     document.getElementById('bookUrlInput').value = b.url || '';
                     document.getElementById('bookCoverUrl').value = b.cover || '';
@@ -676,23 +780,35 @@
 
         function renderCats() {
             const tbody = document.getElementById('catsBody');
+            const q = (document.getElementById('catsSearch')?.value || '').trim().toLowerCase();
+            const counts = getCategoryBookCounts();
+            const list = db.book_categories.filter(c => !q || `${c.name} ${c.slug} ${c.description || ''}`.toLowerCase().includes(q));
             tbody.innerHTML = '';
-            if (!db.book_categories.length) return void (tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Belum ada folder kategori.</td></tr>');
-            db.book_categories.forEach(c => {
+            if (!list.length) return void (tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Belum ada folder kategori.</td></tr>');
+            list.forEach(c => {
+                const count = counts.get(Number(c.id)) || 0;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="tbl-mono">${c.id}</td>
-                    <td><strong>${esc(c.name)}</strong></td>
-                    <td class="tbl-mono">${esc(c.slug)}</td>
-                    <td style="font-size:12.5px;color:var(--muted);">${esc(c.description || '-')}</td>
+                    <td class="tbl-mono">${Number(c.sort_order) || 0}</td>
+                    <td><strong>${esc(c.name)}</strong><div class="tbl-mono">${esc(c.slug)} &bull; #${c.id}</div></td>
+                    <td><button type="button" class="cat-count-btn" data-filter-books title="Lihat & atur buku di folder ini">${count} buku</button></td>
+                    <td style="font-size:12.5px;color:var(--muted);">${esc(c.description || '-')}${c.roadmap_note ? ' <span class="tbl-tag" style="margin-left:4px;font-size:10.5px;">Roadmap</span>' : ''}</td>
                     <td class="tbl-mono">${esc(c.drive_folder_id || '-')}</td>
                     <td><div class="row-actions"><button type="button" class="btn-edit-soft" data-edit>Edit</button><button type="button" class="btn-danger-soft" data-del>Hapus</button></div></td>
                 `;
+                tr.querySelector('[data-filter-books]').addEventListener('click', () => {
+                    document.getElementById('manageBooksCatFilter').value = String(c.id);
+                    renderBooks();
+                    switchAdminTab('books');
+                });
                 tr.querySelector('[data-edit]').addEventListener('click', () => {
+                    pendingCatTargetSelectId = null;
                     document.getElementById('editCatId').value = c.id;
                     document.getElementById('catModalTitle').textContent = 'Edit Folder Kategori';
                     document.getElementById('catNameInput').value = c.name;
+                    document.getElementById('catSortInput').value = Number(c.sort_order) || 0;
                     document.getElementById('catDescInput').value = c.description || '';
+                    document.getElementById('catRoadmapInput').value = c.roadmap_note || '';
                     document.getElementById('catDriveIdInput').value = c.drive_folder_id || '';
                     openModal('catModal');
                 });
@@ -921,6 +1037,10 @@
                 return;
             }
             document.getElementById('driveUploadForm').reset();
+            const driveSel = document.getElementById('driveCatSelect');
+            if (driveSel && !driveSel.value && db.book_categories.length) {
+                driveSel.value = String(db.book_categories[0].id);
+            }
             openModal('driveModal');
         }
         document.getElementById('openDriveUploadBtn').addEventListener('click', openDriveModal);
@@ -988,37 +1108,57 @@
         });
 
         // Category Form
-        document.getElementById('openCatModalBtn').addEventListener('click', () => {
-            document.getElementById('catForm').reset();
-            document.getElementById('editCatId').value = '';
-            document.getElementById('catModalTitle').textContent = 'Tambah Folder Kategori';
-            openModal('catModal');
-        });
+        document.getElementById('openCatModalBtn').addEventListener('click', () => openAddCategoryModal(null));
+        document.getElementById('quickAddCatBtn').addEventListener('click', () => openAddCategoryModal(null));
+        document.getElementById('heroAddCatBtn').addEventListener('click', () => openAddCategoryModal(null));
+        document.getElementById('inlineAddCatFromBook').addEventListener('click', () => openAddCategoryModal('bookCatSelect'));
+        document.getElementById('inlineAddCatFromDrive').addEventListener('click', () => openAddCategoryModal('driveCatSelect'));
         document.getElementById('catForm').addEventListener('submit', async e => {
             e.preventDefault();
+            const btn = document.getElementById('saveCatBtn');
             const editId = document.getElementById('editCatId').value;
             const name = document.getElementById('catNameInput').value.trim();
+            const slug = slugify(name);
+            const duplicate = db.book_categories.find(c => c.slug === slug && String(c.id) !== String(editId));
+            if (duplicate) {
+                return window.showToast(`Kategori "${duplicate.name}" sudah ada.`, 'error');
+            }
             const payload = {
                 name,
-                slug: slugify(name),
+                slug,
+                sort_order: Math.max(0, Number(document.getElementById('catSortInput').value) || 0),
                 description: document.getElementById('catDescInput').value.trim(),
+                roadmap_note: document.getElementById('catRoadmapInput').value.trim(),
                 drive_folder_id: document.getElementById('catDriveIdInput').value.trim() || null
             };
-            const { data, error } = editId
-                ? await window.sb.from('book_categories').update(payload).eq('id', Number(editId)).select('*').single()
-                : await window.sb.from('book_categories').insert(payload).select('*').single();
-            if (error) return window.showToast(error.message, 'error');
-            if (!editId && driveConfigured && !payload.drive_folder_id && data) {
-                const token = await getAccessToken();
-                await fetch(EDGE_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                    body: JSON.stringify({ action: 'create_folder', category_id: data.id, name })
-                }).catch(() => {});
+            btn.disabled = true;
+            try {
+                const { data, error } = editId
+                    ? await window.sb.from('book_categories').update(payload).eq('id', Number(editId)).select('*').single()
+                    : await window.sb.from('book_categories').insert(payload).select('*').single();
+                if (error) throw error;
+                if (!editId && driveConfigured && !payload.drive_folder_id && data) {
+                    const token = await getAccessToken();
+                    await fetch(EDGE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ action: 'create_folder', category_id: data.id, name })
+                    }).catch(() => {});
+                }
+                const targetSelect = pendingCatTargetSelectId;
+                pendingCatTargetSelectId = null;
+                closeModal('catModal');
+                window.showToast(editId ? 'Folder kategori diperbarui!' : `Kategori "${name}" berhasil ditambahkan!`, 'success');
+                await loadAll();
+                if (targetSelect && data?.id) {
+                    const selEl = document.getElementById(targetSelect);
+                    if (selEl) selEl.value = String(data.id);
+                }
+            } catch (err) {
+                window.showToast(err.message || 'Gagal menyimpan kategori.', 'error');
+            } finally {
+                btn.disabled = false;
             }
-            closeModal('catModal');
-            window.showToast('Folder kategori disimpan!', 'success');
-            loadAll();
         });
 
         // Video Form
@@ -1088,14 +1228,12 @@
 
         // Tabs & Search wiring
         document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.tab;
-                document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + key));
-            });
+            btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
         });
         document.getElementById('refreshAllBtn').addEventListener('click', () => { loadAll(); checkDriveStatus(); window.showToast('Data diperbarui.', 'info'); });
         document.getElementById('manageBooksSearch').addEventListener('input', renderBooks);
+        document.getElementById('manageBooksCatFilter').addEventListener('change', renderBooks);
+        document.getElementById('catsSearch').addEventListener('input', renderCats);
         document.getElementById('videosSearch').addEventListener('input', renderVideos);
         document.getElementById('commSearch').addEventListener('input', renderComms);
         document.getElementById('fbSearch').addEventListener('input', renderFeedbackAdmin);

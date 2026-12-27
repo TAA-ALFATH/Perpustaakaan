@@ -774,6 +774,18 @@
                 <button type="button" class="folder-back-btn" id="folderBackBtn">&larr; Semua Folder</button>
             </div>
 
+            <!-- CATATAN ROADMAP UNTUK FOLDER KATEGORI AKTIF -->
+            <div id="folderRoadmapCard" class="folder-roadmap-card" style="display:none;">
+                <div class="folder-roadmap-head">
+                    <h3 class="folder-roadmap-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                        <span id="folderRoadmapTitleText">Roadmap Belajar</span>
+                    </h3>
+                    <a id="folderRoadmapEditLink" href="admin.html" class="folder-roadmap-edit" style="display:none;">Edit Roadmap</a>
+                </div>
+                <p id="folderRoadmapBody" class="folder-roadmap-body"></p>
+            </div>
+
             <!-- SEARCH BAR -->
             <div class="search-card reveal">
                 <div class="search-row">
@@ -929,7 +941,7 @@
                     <div class="folder-icon-wrap">${folderSvg}</div>
                     <div class="folder-info">
                         <p class="folder-name" title="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</p>
-                        <p class="folder-count">${count} buku${cat.drive_folder_id ? ' &bull; Drive' : ''}</p>
+                        <p class="folder-count">${count} buku${cat.drive_folder_id ? ' &bull; Drive' : ''}${cat.roadmap_note ? ' &bull; Roadmap' : ''}</p>
                     </div>
                 `;
                 btn.addEventListener('click', () => {
@@ -941,12 +953,23 @@
                 foldersGrid.appendChild(btn);
             });
 
+            const roadmapCard = document.getElementById('folderRoadmapCard');
             if (activeCategoryId !== null) {
                 const cat = categories.find(c => Number(c.id) === Number(activeCategoryId));
                 folderBreadcrumbText.textContent = `Semua Folder  /  ${cat ? cat.name : 'Kategori'}`;
                 folderBreadcrumb.style.display = 'flex';
+                if (cat && (cat.roadmap_note || cat.description)) {
+                    document.getElementById('folderRoadmapTitleText').textContent = `Roadmap & Catatan: ${cat.name}`;
+                    document.getElementById('folderRoadmapBody').textContent = cat.roadmap_note || cat.description;
+                    const editLink = document.getElementById('folderRoadmapEditLink');
+                    if (editLink) editLink.style.display = (window.CURRENT_USER && window.CURRENT_USER.isAdmin) ? 'inline-block' : 'none';
+                    roadmapCard.style.display = 'block';
+                } else {
+                    roadmapCard.style.display = 'none';
+                }
             } else {
                 folderBreadcrumb.style.display = 'none';
+                roadmapCard.style.display = 'none';
             }
         }
 
