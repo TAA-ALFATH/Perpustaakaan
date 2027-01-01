@@ -901,9 +901,20 @@
                 } else {
                     bEmpty.style.display = 'none';
                     bookList.forEach((b, idx) => {
-                        const card = document.createElement('div');
+                        const rawUrl = String(b.url || '').trim();
+                        const safeUrl = rawUrl && !/^(javascript|data|vbscript):/i.test(rawUrl)
+                            ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : ((/^www\./i.test(rawUrl) || (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:]|$)/i.test(rawUrl) && !(/\.(pdf|epub|docx?|pptx?|txt)$/i.test(rawUrl) && !rawUrl.includes('/')))) ? 'https://' + rawUrl : encodeURI(rawUrl)))
+                            : '';
+                        const card = document.createElement('a');
                         card.className = 'book-card stagger-item';
                         card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
+                        card.style.textDecoration = 'none';
+                        card.style.color = 'inherit';
+                        card.href = safeUrl || `more.html?id=${b.id}`;
+                        if (safeUrl) {
+                            card.target = '_blank';
+                            card.rel = 'noopener noreferrer';
+                        }
                         card.innerHTML = `
                             <div class="book-cover-wrap">
                                 <button type="button" class="bookmark-btn active" title="Hapus dari favorit">
@@ -916,14 +927,11 @@
                             <div class="book-meta"><span class="badge">${esc(b.tag)}</span></div>
                         `;
                         card.querySelector('.bookmark-btn').addEventListener('click', async (e) => {
+                            e.preventDefault();
                             e.stopPropagation();
                             await window.sb.from('bookmarks').delete().eq('user_id', currentUser.id).eq('book_id', b.id);
                             window.showToast('Buku dihapus dari favorit.', 'info');
                             loadBookmarks();
-                        });
-                        card.addEventListener('click', () => {
-                            if (b.url) window.open(b.url, '_blank', 'noopener,noreferrer');
-                            else window.location.href = `more.html?id=${b.id}`;
                         });
                         bGrid.appendChild(card);
                     });
@@ -1014,9 +1022,20 @@
                 }
                 empty.style.display = 'none';
                 list.forEach((b, idx) => {
-                    const card = document.createElement('div');
+                    const rawUrl = String(b.url || '').trim();
+                    const safeUrl = rawUrl && !/^(javascript|data|vbscript):/i.test(rawUrl)
+                        ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : ((/^www\./i.test(rawUrl) || (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:]|$)/i.test(rawUrl) && !(/\.(pdf|epub|docx?|pptx?|txt)$/i.test(rawUrl) && !rawUrl.includes('/')))) ? 'https://' + rawUrl : encodeURI(rawUrl)))
+                        : '';
+                    const card = document.createElement('a');
                     card.className = 'book-card stagger-item';
                     card.style.animationDelay = `${Math.min(idx * 0.05, 0.35)}s`;
+                    card.style.textDecoration = 'none';
+                    card.style.color = 'inherit';
+                    card.href = safeUrl || `more.html?id=${b.id}`;
+                    if (safeUrl) {
+                        card.target = '_blank';
+                        card.rel = 'noopener noreferrer';
+                    }
                     card.innerHTML = `
                         <div class="book-cover-wrap">
                             <img class="book-cover" src="${esc(b.cover || 'book.svg')}" alt="${esc(b.title)}" onerror="this.src='book.svg';">
@@ -1029,6 +1048,7 @@
                         </div>
                     `;
                     card.querySelector('.btn-danger-soft').addEventListener('click', async (e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         if (!confirm(`Hapus buku "${b.title}" dari database?`)) return;
                         const { error: delErr } = await window.sb.from('books').delete().eq('id', b.id);
@@ -1039,10 +1059,6 @@
                         } else {
                             window.showToast(delErr.message || 'Gagal menghapus buku.', 'error');
                         }
-                    });
-                    card.addEventListener('click', () => {
-                        if (b.url) window.open(b.url, '_blank', 'noopener,noreferrer');
-                        else window.location.href = `more.html?id=${b.id}`;
                     });
                     grid.appendChild(card);
                 });

@@ -1605,14 +1605,18 @@
                     return;
                 }
 
-                const coverSrc = book.cover || 'https://via.placeholder.com/600x400.png?text=Buku';
+                const coverSrc = book.cover || 'book.svg';
+                const rawBookUrl = String(book.url || '').trim();
+                const safeBookUrl = rawBookUrl && !/^(javascript|data|vbscript):/i.test(rawBookUrl)
+                    ? (/^https?:\/\//i.test(rawBookUrl) ? rawBookUrl : ((/^www\./i.test(rawBookUrl) || (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:]|$)/i.test(rawBookUrl) && !(/\.(pdf|epub|docx?|pptx?|txt)$/i.test(rawBookUrl) && !rawBookUrl.includes('/')))) ? 'https://' + rawBookUrl : encodeURI(rawBookUrl)))
+                    : '';
                 content.innerHTML = `
                     <div style="margin-bottom:16px;">
                         <span class="badge badge-blue">Detail Buku Terpilih</span>
                     </div>
                     <div class="book-detail-grid">
                         <div>
-                            <img class="book-cover" src="${coverSrc}" alt="${escapeHtml(book.title)}">
+                            <img class="book-cover" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(book.title)}" onerror="this.src='book.svg';">
                         </div>
                         <div>
                             <h1 class="book-title">${escapeHtml(book.title)}</h1>
@@ -1628,7 +1632,7 @@
                             
                             <div class="book-actions">
                                 <a class="btn-action btn-primary" href="index.html#books">&larr; Kembali ke Koleksi Buku</a>
-                                ${book.url ? `<a class="btn-action btn-success" href="${book.url}" target="_blank" rel="noopener noreferrer">Buka Sumber / Dokumen</a>` : ''}
+                                ${safeBookUrl ? `<a class="btn-action btn-success" href="${escapeHtml(safeBookUrl)}" target="_blank" rel="noopener noreferrer">Buka Sumber / Dokumen</a>` : ''}
                                 <button class="btn-action btn-secondary" onclick="window.scrollTo({top: document.getElementById('tab-community').offsetTop - 80, behavior: 'smooth'})">
                                     Jelajahi Komunitas & Kursus &darr;
                                 </button>

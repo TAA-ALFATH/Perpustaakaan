@@ -439,6 +439,8 @@
             flex-direction: column;
             gap: 10px;
             cursor: pointer;
+            text-decoration: none;
+            color: inherit;
             transition: transform 0.2s, box-shadow 0.2s;
         }
         .book-card:hover {
@@ -873,11 +875,23 @@
             }
         }
 
+        function normalizeBookUrl(raw) {
+            const u = String(raw || '').trim();
+            if (!u || u === '-') return '';
+            if (/^(javascript|data|vbscript):/i.test(u)) return '';
+            if (/^https?:\/\//i.test(u)) return u;
+            if (/^www\./i.test(u) || /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:]|$)/i.test(u)) {
+                if (/\.(pdf|epub|docx?|pptx?|txt)$/i.test(u) && !u.includes('/')) return encodeURI(u);
+                return 'https://' + u;
+            }
+            return encodeURI(u);
+        }
+
         function getDrivePreviewUrl(book) {
             if (book.drive_file_id) {
                 return `https://drive.google.com/file/d/${book.drive_file_id}/preview`;
             }
-            const u = String(book.url || '');
+            const u = normalizeBookUrl(book.url);
             const m = u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
             if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
             return '';
@@ -1087,16 +1101,30 @@
             noResults.style.display = 'none';
 
             list.forEach((b, idx) => {
-                const div = document.createElement('div');
-                div.className = 'book-card stagger-item';
-                div.style.animationDelay = `${Math.min(idx * 0.05, 0.4)}s`;
+                const drivePreview = getDrivePreviewUrl(b);
+                const safeUrl = normalizeBookUrl(b.url);
+                const isExternal = !drivePreview && Boolean(safeUrl);
+                const el = document.createElement(drivePreview ? 'div' : 'a');
+                el.className = 'book-card stagger-item';
+                el.style.animationDelay = `${Math.min(idx * 0.05, 0.4)}s`;
+                if (!drivePreview) {
+                    el.href = isExternal ? safeUrl : `more.html?id=${b.id}`;
+                    if (isExternal) {
+                        el.target = '_blank';
+                        el.rel = 'noopener noreferrer';
+                    }
+                }
                 const coverSrc = b.cover || 'book.svg';
                 const bmActive = b.isBookmarked ? 'active' : '';
                 const bmLabel = b.isBookmarked ? 'Hapus dari favorit' : 'Simpan ke favorit';
                 const heartFill = b.isBookmarked ? 'currentColor' : 'none';
-                const drivePreview = getDrivePreviewUrl(b);
+                const metaLabel = drivePreview
+                    ? 'PDF Drive'
+                    : (safeUrl && /^https?:\/\//i.test(safeUrl)
+                        ? 'Artikel / Web &nearr;'
+                        : 'ISBN ' + escapeHtml(b.isbn || '-'));
 
-                div.innerHTML = `
+                el.innerHTML = `
                     <div class="book-cover-wrap">
                         <button type="button" class="bookmark-btn ${bmActive}" data-id="${b.id}" title="${bmLabel}" aria-label="${bmLabel}">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="${heartFill}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -1107,26 +1135,21 @@
                     <p class="book-author">Penulis: ${escapeHtml(b.author)}</p>
                     <div class="book-meta">
                         <div class="badge">${escapeHtml(b.tag)}</div>
-                        <div class="book-isbn">${drivePreview ? 'PDF Drive' : 'ISBN ' + escapeHtml(b.isbn || '-')}</div>
+                        <div class="book-isbn">${metaLabel}</div>
                     </div>
                 `;
 
-                const bmBtn = div.querySelector('.bookmark-btn');
+                const bmBtn = el.querySelector('.bookmark-btn');
                 bmBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     toggleBookmark(Number(b.id), bmBtn);
                 });
 
-                div.addEventListener('click', () => {
-                    if (drivePreview) {
-                        openPdfPreview(b, drivePreview);
-                    } else if (b.url) {
-                        window.open(b.url, '_blank', 'noopener,noreferrer');
-                    } else {
-                        window.location.href = `more.html?id=${b.id}`;
-                    }
-                });
-                booksGrid.appendChild(div);
+                if (drivePreview) {
+                    el.addEventListener('click', () => openPdfPreview(b, drivePreview));
+                }
+                booksGrid.appendChild(el);
             });
         }
 

@@ -382,15 +382,15 @@
                     </div>
                     <div class="form-field"><label>ISBN</label><input id="bookIsbnInput" type="text" placeholder="978-..."></div>
                 </div>
-                <div class="form-field"><label>Link PDF / Google Drive / Web</label><input id="bookUrlInput" type="text" placeholder="https://drive.google.com/file/d/.../preview"></div>
+                <div class="form-field"><label>Link PDF / Google Drive / Website / Artikel</label><input id="bookUrlInput" type="text" placeholder="https://contoh.com/artikel atau link Google Drive PDF"></div>
                 <div class="form-field">
-                    <label>Cover Buku (Upload ke Storage atau URL)</label>
+                    <label>Cover Buku (Upload ke Storage atau URL gambar)</label>
                     <label class="upload-dropzone" for="bookCoverFile">
                         <img class="cover-preview-thumb" id="bookCoverPreview" src="book.svg" alt="">
                         <div><div style="font-size:13px;font-weight:700;">Pilih gambar cover</div><div style="font-size:12px;color:#64748b;" id="bookCoverFileName">PNG, JPG, WEBP, GIF (maks. 3 MB)</div></div>
                     </label>
                     <input id="bookCoverFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
-                    <input id="bookCoverUrl" type="text" placeholder="Atau URL/nama file cover" style="margin-top:6px;">
+                    <input id="bookCoverUrl" type="text" placeholder="Atau URL gambar cover (kosongkan jika tidak ada)" style="margin-top:6px;">
                 </div>
                 <div class="form-field"><label>Deskripsi</label><textarea id="bookDescInput"></textarea></div>
                 <div class="form-field"><label>Ringkasan Bab</label><textarea id="bookContentInput"></textarea></div>
@@ -562,6 +562,17 @@
         function slugify(s) {
             return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'kategori';
         }
+        function normalizeBookUrl(raw) {
+            const u = String(raw || '').trim();
+            if (!u || u === '-') return '';
+            if (/^(javascript|data|vbscript):/i.test(u)) return '';
+            if (/^https?:\/\//i.test(u)) return u;
+            if (/^www\./i.test(u) || /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:]|$)/i.test(u)) {
+                if (/\.(pdf|epub|docx?|pptx?|txt)$/i.test(u) && !u.includes('/')) return encodeURI(u);
+                return 'https://' + u;
+            }
+            return encodeURI(u);
+        }
         function extractYouTubeId(input) {
             const raw = String(input || '').trim();
             if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
@@ -718,13 +729,17 @@
             const catOptsHtml = `<option value="">Tanpa Kategori</option>` + db.book_categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
             list.forEach(b => {
                 const src = b.drive_file_id ? '<span class="tbl-tag" style="background:#ecfdf5;color:#047857;border-color:#6ee7b7;">Google Drive</span>' : '<span class="tbl-tag">Link / Lokal</span>';
+                const safeUrl = normalizeBookUrl(b.url || (b.drive_file_id ? `https://drive.google.com/file/d/${b.drive_file_id}/preview` : ''));
+                const openLinkHtml = safeUrl
+                    ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-edit-soft" style="text-decoration:none;">Buka &nearr;</a>`
+                    : '';
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><img class="tbl-cover" src="${esc(b.cover || 'book.svg')}" onerror="this.src='book.svg';"></td>
                     <td><strong>${esc(b.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(b.author)}</div></td>
                     <td><select class="inline-cat-select" data-cat-move aria-label="Pindah kategori ${esc(b.title)}">${catOptsHtml}</select></td>
                     <td>${src}</td>
-                    <td><div class="row-actions"><button type="button" class="btn-edit-soft" data-edit>Edit</button><button type="button" class="btn-danger-soft" data-del>Hapus</button></div></td>
+                    <td><div class="row-actions">${openLinkHtml}<button type="button" class="btn-edit-soft" data-edit>Edit</button><button type="button" class="btn-danger-soft" data-del>Hapus</button></div></td>
                 `;
                 const moveSel = tr.querySelector('[data-cat-move]');
                 moveSel.value = b.category_id ? String(b.category_id) : '';
@@ -1023,7 +1038,18 @@
             btn.disabled = true;
             try {
                 let cover = document.getElementById('bookCoverUrl').value.trim() || 'book.svg';
+                let desc = document.getElementById('bookDescInput').value.trim();
+                if (!selectedCoverFile && cover !== 'book.svg' && !/^https?:\/\//i.test(cover) && !/\.(png|jpe?g|webp|gif|svg)$/i.test(cover) && /\s/.test(cover)) {
+                    if (!desc) desc = cover;
+                    cover = 'book.svg';
+                    window.showToast('Teks di kolom Cover URL dipindahkan ke Deskripsi karena bukan URL gambar.', 'info', 4200);
+                }
                 if (selectedCoverFile) cover = await window.uploadSkawebImage('book-covers', selectedCoverFile, 'cover');
+                const rawUrl = document.getElementById('bookUrlInput').value.trim();
+                const safeUrl = normalizeBookUrl(rawUrl);
+                if (rawUrl && !safeUrl) {
+                    throw new Error('Link tidak valid. Gunakan link http:// atau https://');
+                }
                 const catId = Number(document.getElementById('bookCatSelect').value) || null;
                 const catObj = db.book_categories.find(c => Number(c.id) === catId);
                 const payload = {
@@ -1032,8 +1058,8 @@
                     category_id: catId,
                     tag: catObj ? catObj.name : 'Umum',
                     isbn: document.getElementById('bookIsbnInput').value.trim() || '-',
-                    url: document.getElementById('bookUrlInput').value.trim(),
-                    description: document.getElementById('bookDescInput').value.trim(),
+                    url: safeUrl,
+                    description: desc,
                     content: document.getElementById('bookContentInput').value.trim(),
                     cover
                 };
